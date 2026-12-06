@@ -1,12 +1,12 @@
 # RefactoredSlide ユーザーマニュアル
 
-対応するアプリのバージョン：0.17.0（2026-12-06）。旧名 ReconstructedSlide（0.15.6 まで）
+対応するアプリのバージョン：1.0.0（2026-12-06）。旧名 ReconstructedSlide（0.15.6 まで）
 
 RefactoredSlide は、PDF のスライドや beamer の TeX を、**PowerPoint で直せるスライド (.pptx)** にする MATLAB のアプリです。背景・図・数式は元の見た目のまま絵にし、題・本文・箇条書きは PowerPoint で編集できる文字にします。
 
-この文書は、アプリの使い方を順に説明します。同じ内容の PDF 版が `refactoredslide-manual.pdf`（共有フォルダ・単独アプリでは一番上のフォルダ。元は `docs/manual/refactoredslide-manual.tex` を `latexmk` で組版）です。英語版は `MANUAL-en.md`・`refactoredslide-manual-en.pdf` です。短い紹介は `README.md`、変更の履歴は `CHANGELOG.md` です。姉妹のアプリ VoicedSlide（ナレーション付きの動画を作る）・AnimatedSlide（キャラクターと一緒に発表する）と、共通の部品 SlideCore を使います。開発には MATLAB Agentic Toolkit と Claude Code を利用しました。
+この文書は、アプリの使い方を順に説明します。同じ内容の PDF 版が `refactoredslide-manual.pdf`（ツールボックスなど配る形では一番上のフォルダ。GitHub から取ったときは、`docs/manual/refactoredslide-manual.tex` を `latexmk` で組版して作ります）です。英語版は `MANUAL-en.md`・`refactoredslide-manual-en.pdf` です。短い紹介は `README.md`、変更の履歴は `CHANGELOG.md` です。姉妹のアプリ VoicedSlide（ナレーション付きの動画を作る）・AnimatedSlide（キャラクターと一緒に発表する）と、共通の部品 SlideCore を使います。開発には MATLAB Agentic Toolkit と Claude Code を利用しました。
 
-**初めての方へ — チュートリアル**: 使い方を 22 枚のスライドにまとめた「RefactoredSlide 入門」があります。研究室のスライドのテンプレートと同じ見た目で TeX で書き、その TeX をこのアプリで変換した PowerPoint のファイルも並べて配っています（共有フォルダ・単独アプリの一番上の `refactoredslide-tutorial.pdf`・`.pptx`、読み上げの動画 `RefactoredSlide入門.mp4`。英語版は `-en`・`Introduction to RefactoredSlide.mp4`）。元の TeX は `docs/tutorial/` にあり、アプリで選んで変換を試せます。
+**初めての方へ — チュートリアル**: 使い方を 22 枚のスライドにまとめた「RefactoredSlide 入門」があります。研究室のスライドのテンプレートと同じ見た目で TeX で書き、その TeX をこのアプリで変換した PowerPoint のファイルも並べて配っています（ツールボックスなど配る形の一番上の `refactoredslide-tutorial.pdf`・`.pptx`、読み上げの動画 `RefactoredSlide入門.mp4`。英語版は `-en`・`Introduction to RefactoredSlide.mp4`。配る人が作ったときだけ入っています）。元の TeX は `docs/tutorial/` にあり、アプリで選んで変換を試せます（GitHub のリポジトリにあるのは、この TeX だけです）。
 
 ## 目次
 
@@ -51,7 +51,8 @@ RefactoredSlide は、PDF のスライドや beamer の TeX を、**PowerPoint �
 
 | もの | 何に使うか | 無いとき |
 |---|---|---|
-| MATLAB（R2026b で確認） | アプリ本体 | 単独アプリ（MATLAB Runtime）を使う |
+| MATLAB（R2026b で確認） | アプリ本体 | 単独アプリは公開していません（3.2 節） |
+| 共通の部品 SlideCore（0.19.0 以上） | tex の組版・セリフ・画面の言語と配色 | 起動できない。ツールボックスには同梱（3.1 節） |
 | Python 3.10 以上 | PowerPoint を書く（python-pptx・pdfplumber・pypdf） | 変換できない。［Python の準備］で入れる |
 | Poppler（`pdfinfo`・`pdftoppm`・`pdftotext`・`pdfdetach`） | PDF を読む・絵にする | TeX Live に入っているので、TeX Live があれば足りる |
 | TeX Live（`latexmk`・LuaLaTeX）と beamer | TeX から変換する | PDF からだけ変換できる |
@@ -65,23 +66,100 @@ RefactoredSlide は、PDF のスライドや beamer の TeX を、**PowerPoint �
 
 ## 3. 入れ方と準備
 
-### 3.1 3 つの形
+### 3.1 MATLAB を持っている人
+
+入れ方は 2 つあります。
+
+**A. ツールボックス（かんたん）**
+
+1. <https://github.com/msiplab/RefactoredSlide/releases> から `RefactoredSlide-<版>.mltbx` を落とします。
+2. ダブルクリックして入れます。共通の部品 SlideCore も同梱なので、ほかに入れるものはありません。
+3. MATLAB のコマンド ウィンドウで `RefactoredSlideApp` と打ちます。
+
+新しい版にするときは、新しい `.mltbx` をダブルクリックします（前の版と置き換わります）。外すときは、MATLAB の［アドオン］→［アドオンの管理］です。
+
+**B. GitHub から取ってくる（開発する人・最新の main を使う人）**
+
+アプリと SlideCore を、同じフォルダの中に並べて置きます。
+
+```bash
+git clone https://github.com/msiplab/SlideCore.git
+git clone https://github.com/msiplab/RefactoredSlide.git
+```
+
+git を使わないときは、GitHub の［Code］→［Download ZIP］で 2 つとも落として展開し、フォルダの名前を `SlideCore`・`RefactoredSlide` に直します（終わりの `-main` を取ります）。
+
+MATLAB で次のように打ちます。
+
+```matlab
+cd RefactoredSlide
+rcsSetup              % RefactoredSlide と SlideCore をパスに足す (MATLAB を開くたびに 1 回)
+RefactoredSlideApp    % 窓を開く
+```
+
+`RefactoredSlideApp` も `rcsSetup` を自動で呼ぶので、このフォルダで `RefactoredSlideApp` と打つだけでも始められます。`rcsSetup` は SlideCore を次の順に探します: このフォルダの中の `SlideCore`（配る形に同梱のもの）→ 隣のフォルダ `../SlideCore` → 環境変数 `SLIDECORE_ROOT` の場所。SlideCore は 0.19.0 以上が要ります（古いときはエラーで知らせます）。新しくするときは、2 つのフォルダでそれぞれ `git pull` します。
+
+### 3.2 MATLAB を持っていない人
+
+単独アプリ（無料の MATLAB Runtime で動く形）は公開していません。MATLAB Compiler を持っている人が自分で作り、同じ研究室や学科などの MATLAB を持っていない人に渡して使います。配る人が共有フォルダに置いているときは、3.3 節も見てください。
+
+**単独アプリを自分で作る**
+
+要るものは次の 3 つです。
+
+- MATLAB と MATLAB Compiler（無いと `buildApp` はエラーで止まります）。OCR などを単独アプリでも使うなら、その Toolbox（[2 章](#2-必要なもの)）も入れておきます。
+- このリポジトリと SlideCore を並べて置いたもの（3.1 節の B）。
+- 作りたい OS の PC。MATLAB Compiler は、動かしている OS の分しか作れません（Windows 版は Windows で、Linux 版は Linux で作ります）。
+
+```matlab
+cd RefactoredSlide
+addpath tools
+buildApp                         % dist/app-win64/ (Linux は dist/app-glnxa64/) に作る。数分かかる
+buildApp("", Installer=false)    % 同じ場所に実行ファイルだけ作る (試すとき。速い)
+```
+
+| できるもの | 中身 |
+|---|---|
+| `installer/` | インストーラー `RefactoredSlideInstaller`。受け取った人はこれで入れます（無料の MATLAB Runtime をネットから落とす形） |
+| `app/` | 実行ファイル `RefactoredSlide.exe`（Linux は `RefactoredSlide` と `run_RefactoredSlide.sh`） |
+| 横に置くファイル | `はじめに.txt`、`samples/`（beamer の見本）、`README.md`・`MANUAL.md`・`MANUAL-en.md`、`docs/`（マニュアルの画面写真とチュートリアルの TeX）、`LICENSE` |
+
+- アプリの中には、SlideCore と、このアプリと SlideCore の `LICENSE` が入っています。
+- マニュアルとチュートリアルの PDF は git に入れていないので、先に組版してあるときだけ横に入ります（`docs/manual` と `docs/tutorial` で `latexmk`）。チュートリアルの `.pptx` と動画も、作ってあるときだけ入ります。
+- `はじめに.txt` に書く共有フォルダの名前とリンクは、アドオンの `settings.json`（`toolsFolder`・`shareLink`。SlideCore の `ADDONS.md`）から取ります。アドオンが無ければ、仮の名前 `slidetools` と「場所は配った人に聞いてください」になります。
+- 渡すときは、作るのに使った MATLAB のライセンスの条件に従ってください（教育用などのライセンスには、使い道や渡せる相手に決まりがあるものがあります）。アプリそのものには、このアプリのライセンス（MIT。[17 章](#17-プライバシーとライセンス)）が当てはまります。Python や TeX Live などの外部のツールは同梱していません。
+
+**単独アプリを使う（受け取った人）**
+
+1. 出力のフォルダ（`app-win64` など）をまるごと受け取ります。
+2. `installer/` の `RefactoredSlideInstaller` を実行します。ネットにつながっている必要があります。無料の MATLAB Runtime（数 GB）を落とすので、初めて入れるときは時間がかかります。Windows では、コード署名の無いアプリの警告が出ることがあります。［詳細情報］→［実行］で進めます。
+3. Windows では、スタート メニューの RefactoredSlide から始めます。MATLAB Runtime が立ち上がるまで、起動には少し時間がかかります（Windows では起動画面が出ます）。
+
+- 作ったときと同じリリースの MATLAB Runtime がすでにある PC では、`app/` の実行ファイルをそのまま実行できます。Linux は `./run_RefactoredSlide.sh <MATLAB Runtime のフォルダ>` です。
+- `RefactoredSlide.exe lecture.tex` のように PDF か TeX のファイルを付けると、それを選んだ状態で開きます。
+- 外部のツールは、MATLAB 版と同じくその PC に入れます。Python 3.10 以上（初めてのときに［Python の準備］）、TeX から変換するなら TeX Live、照合するなら PowerPoint（Windows）です。
+- できないこと: MATLAB のコマンドからの変換（[14 章](#14-画面を使わずに変換する)）は MATLAB 版だけです。Text Detection のアドオンは、入っていても動かないことがあります（[13 章](#13-使える機能の一覧) の［OCR を実際に試す］で確かめます）。
+- 新しい版にするときは、新しい版のインストーラーを実行します。
+
+### 3.3 配る人が共有フォルダを用意している場合
+
+配る人（研究室など）が、MATLAB Drive の共有フォルダに次の形を置いていることがあります。公開の共有フォルダはありません。場所は配った人に聞いてください。
 
 | 形 | 向いている人 | 入れ方 |
 |---|---|---|
 | 共有フォルダ `refactoredslide`（MATLAB Drive） | MATLAB を持っている人 | 自分の MATLAB Drive にコピーし、そのフォルダで `rcsSetup` → `RefactoredSlideApp` |
-| ツールボックス `RefactoredSlide-<版>.mltbx` | MATLAB を持っている人 | ダブルクリックで入れ、`RefactoredSlideApp` |
+| ツールボックス `RefactoredSlide-<版>.mltbx` | MATLAB を持っている人 | ダブルクリックで入れ、`RefactoredSlideApp`（A と同じ） |
 | 単独アプリ（Windows / Linux） | MATLAB を持っていない人 | `installer/` の RefactoredSlideInstaller（無料の MATLAB Runtime もネットから入る） |
 
-ツールボックスと単独アプリは、配る人が用意する MATLAB Drive の共有フォルダ（この文書では仮に **`slidetools`** と書きます。閲覧のみ）に、フォルダの形は共有フォルダ **`refactoredslide`**（閲覧のみ）にあります。共有フォルダは次の更新で上書きされるので、自分の Drive にコピーして使ってください。
+ツールボックスと単独アプリは、配る人が用意する MATLAB Drive の共有フォルダ（この文書では仮に **`slidetools`** と書きます。閲覧のみ）に、フォルダの形は共有フォルダ **`refactoredslide`**（閲覧のみ）にあります。共有フォルダは次の更新で上書きされるので、自分の Drive にコピーして使ってください。どの形にも SlideCore が同梱されています。
 
-### 3.2 Python の準備（初めてのとき）
+### 3.4 Python の準備（初めてのとき）
 
 画面の［Python の準備］を押すと、PowerPoint を書くための Python の環境を作り、python-pptx・pdfplumber・pypdf を入れます（ネットにつなぎます。1 分ほど）。Python 3.10 以上が要ります（python.org から入れてください）。
 
-環境の場所: Windows は `%LOCALAPPDATA%\reconstructedslide\python`、ほかは `~/.local/share/reconstructedslide/python`。
+環境の場所: Windows は `%LOCALAPPDATA%\reconstructedslide\python`、ほかは `~/.local/share/reconstructedslide/python`。環境変数 `RECONSTRUCTEDSLIDE_PYTHON` で、使う python を直接指定することもできます。
 
-### 3.3 数式 OCR の準備（使うときだけ）
+### 3.5 数式 OCR の準備（使うときだけ）
 
 ［数式 OCR の準備］を押すと、別の環境に pix2tex と PyTorch を入れ、読み取りのモデル（重み）を落とします（数 GB・数分）。Python 3.10〜3.12 が要ります。Windows の ARM の PC（Snapdragon など）では、部品のそろう x64 の Python を選びます。
 
@@ -107,6 +185,7 @@ RefactoredSlide は、PDF のスライドや beamer の TeX を、**PowerPoint �
 | 元の TeX の分からない数式の絵を pix2tex で読み… | 数式 OCR（準備ができていれば既定でオン）。まだなら［数式 OCR の準備］ |
 | ▶ PowerPoint に書き出す | 変換を始めます |
 | PowerPoint で開く | 書き出した `.pptx` を開きます |
+| アドオン… | アドオン（TeX のテーマなどをまとめたフォルダ）を足す・外す（[6 章](#6-tex-beamer-から変換する)） |
 | 使える機能 | この PC で使える機能の一覧（[13 章](#13-使える機能の一覧)） |
 | 終了 | 窓を閉じます |
 | 下の欄 | 進み具合と知らせ（ログ） |
@@ -118,7 +197,7 @@ RefactoredSlide は、PDF のスライドや beamer の TeX を、**PowerPoint �
 1. 初めてのときは［Python の準備］を押します。
 2. ［選ぶ…］で PDF か `.tex` を選びます。
 3. 必要ならチェックを変えます（ふつうは既定のままで構いません）。
-4. ［▶ PowerPoint に書き出す］を押します。進み具合の帯が出ます（下の表）。チュートリアル（28 枚）の tex で 3〜4 分（照合を含む）、照合しない PDF なら 30 秒ほどです。
+4. ［▶ PowerPoint に書き出す］を押します。進み具合の帯が出ます（下の表）。AnimatedSlide のチュートリアル（28 枚）の tex で 3〜4 分（照合を含む）、照合しない PDF なら 30 秒ほどです。
    | 帯の文 | 進み方 |
    |---|---|
    | tex を組版しています（3 回を並べて） | 割合は出さず、流れる帯（3 回とも同じころに終わるため） |
@@ -197,7 +276,7 @@ PowerPoint のある Windows では、書き出した `.pptx` を PowerPoint に
 - 折り返し（位置か行の数が元と違う段落は、元の行の終わりで改行を入れる）
 - OCR で読んだページは字の大きさも
 
-5 回描いて直し、最後に残ったずれ（行の数が元と違う箱、折り返しが違う箱のあるスライド）を下の欄に知らせます。数式の絵・図・背景は元の位置のまま動かしません。チュートリアル（28 枚）で 1 分ほど増えます。
+5 回描いて直し、最後に残ったずれ（行の数が元と違う箱、折り返しが違う箱のあるスライド）を下の欄に知らせます。数式の絵・図・背景は元の位置のまま動かしません。AnimatedSlide のチュートリアル（28 枚）で 1 分ほど増えます。
 
 照合のあいだ、RefactoredSlide は PowerPoint を使います（5 回とも同じ PowerPoint）。すでに開いている PowerPoint は閉じません（自分で起動したときだけ終わらせます）。
 
@@ -248,6 +327,9 @@ T = rcs.features(Try=true)                        % OCR を実際に試す
 | `Ocr` | Computer Vision Toolbox があれば `true` | 文字の無いページを OCR で読む |
 | `OcrModel` | `"japanese"` | OCR の言葉（`"japanese"` / `"english"`） |
 | `MathOcr` | 準備ができていれば `true` | 元の TeX の分からない数式を pix2tex で読む |
+| `Tables` | `true` | 表（`tabular`）を PowerPoint の表にする（TeX のとき。`false` なら列ごとの文字の箱） |
+| `Shapes` | `true` | 文字を囲む枠を PowerPoint の図形にする（TeX のとき。`false` なら絵のまま） |
+| `CleanNotes` | `false` | ノートのセリフからポインタの印と `@` の行を外し、普通の文にする |
 | `Dpi` / `FigDpi` | 200 / 300 | 背景の絵 / 図・数式の絵の細かさ |
 | `Progress` | なし | 知らせの文を受け取る関数 `fn(文)`（画面の下の欄） |
 | `Bar` | なし | 進み具合を受け取る関数 `fn(割合, 文)`。割合は 0〜1（組版の間は NaN） |

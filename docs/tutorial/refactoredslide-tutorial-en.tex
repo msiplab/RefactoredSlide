@@ -16,7 +16,7 @@
 \subtitle{Turning PDFs and beamer TeX into slides you can edit in PowerPoint}
 \author[Shogo Muramatsu]{Shogo Muramatsu}
 \institute[Niigata University]{Electrical and Information Engineering Program, Faculty of Engineering, Niigata University\\Anime and Visual Media Resources Sciences Program,\\Graduate School of Integrated Arts and Sciences, Niigata University}
-\date[November 2026]{November 2026\\[1mm]{\footnotesize App version: 0.17.0 (2026-12-06)}}
+\date[December 2026]{December 2026\\[1mm]{\footnotesize App version: 1.0.0 (2026-12-06)}}
 
 \begin{document}
 
@@ -133,8 +133,8 @@
     With [*PowerPoint] on Windows, the layout is fitted against the original PDF.}
   \aslcue{mark:2 expr=thinking}
   \begin{itemize}
-    \item \positive{MATLAB} R2026b (the standalone app needs no MATLAB)
-    \item The shared component \positive{SlideCore} (bundled in the shared folder and the standalone app)
+    \item \positive{MATLAB} R2026b
+    \item The shared component \positive{SlideCore} (bundled in the toolbox and other distributed forms)
     \item \positive{Python} 3.10 or later ([Set up Python] the first time)
     \item \positive{TeX Live} (\cmd{latexmk}; only for TeX input)
     \item \positive{PowerPoint} (Windows; only for fitting)
@@ -147,10 +147,11 @@
 
 %=============================================================
 \begin{frame}{Installation}
-  \narration[en]{There are three ways to install it.
-    If you have MATLAB, copy the [*shared folder] or double-click the [*toolbox].
-    If you don't have MATLAB, use the installer of the [*standalone app].
-    The free MATLAB Runtime is installed with it.}
+  \narration[en]{Here is how to install it.
+    If you have MATLAB, download the [*toolbox] from GitHub and double-click it.
+    Developers put the app and SlideCore [*side by side].
+    The [*standalone app] for people without MATLAB is not published.
+    If a distributor provides one, use its installer.}
   \aslcue{mark:1 act=point}
   \aslcue{mark:3 expr=happy act=point}
   \centering\footnotesize
@@ -158,15 +159,16 @@
     \toprule
     Form & For & How to install \\
     \midrule
-    \positive{shared folder} & people with MATLAB & copy it to your MATLAB Drive \\
     \positive{toolbox} & people with MATLAB & double-click the \cmd{.mltbx} \\
-    \positive{standalone app} & people without MATLAB & run the installer \\
+    from GitHub & developers & \positive{side by side} with SlideCore \\
+    \positive{standalone app} & people without MATLAB & not published \\
     \bottomrule
   \end{tabular}
   \vskip4mm
   \raggedright
   \begin{itemize}
-    \item To start in MATLAB: \cmd{rcsSetup} → \cmd{RefactoredSlideApp}
+    \item Get it from \cmd{github.com/msiplab/RefactoredSlide} (\cmd{.mltbx}: Releases)
+    \item In MATLAB: \cmd{rcsSetup} → \cmd{RefactoredSlideApp} (toolbox: the latter only)
     \item Choose the window language (日本語 / English) at the top right
   \end{itemize}
 \end{frame}

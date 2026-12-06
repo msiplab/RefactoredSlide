@@ -1,5 +1,16 @@
 # 変更履歴
 
+## 1.0.0 (2026-12-06)
+
+GitHub で公開する最初の版。アプリの動きは 0.17.0 と同じ。
+
+- **入れ方の説明を書き直した** (README・MANUAL 3 章 (日英)・マニュアルとチュートリアルの tex (日英)): MATLAB を持っている人は GitHub の Releases のツールボックス (`.mltbx`) か、RefactoredSlide と SlideCore を並べて取り出す。単独アプリは公開していない
+- **単独アプリを自分で作る・使う**の説明を足した (MANUAL 3.2 (日英)。`tools/buildApp` の要るもの・できるもの、受け取った人の入れ方)
+- 文書の食い違いを直した: 画面の説明に［アドオン…］、引数の表に `Tables`・`Shapes`・`CleanNotes`、環境変数 `RECONSTRUCTEDSLIDE_PYTHON`、変換の時間の目安を測った資料の名前、要る SlideCore の版
+- チュートリアルの「入れ方」のセリフと表紙の日付・版を直した
+- `tools/buildApp` が作る「はじめに.txt」に、ツールボックスの場所 (Releases) を書くようにした
+- `tools/math_ocr.py`・`pptx_build.py`・`pptx_fit.py` に SPDX の行 (MIT) を足した
+
 ## 0.17.0 (2026-12-06)
 
 - **アドオン** (SlideCore 0.19.0): TeX のテーマ・設定の値などをまとめたフォルダを足せるようにした。［アドオン…］で足す・外す・取り込む (zip)・ひな形を作る。アドオンの `latex/` は組版の検索先に入る (`rcs.compilePasses`)。登録は VoicedSlide・AnimatedSlide と共通。作り方は SlideCore の `ADDONS.md`

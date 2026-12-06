@@ -3,7 +3,7 @@
 %%
 %% 組版       latexmk refactoredslide-tutorial.tex   (LuaLaTeX。latexmkrc が SlideCore・AnimatedSlide の latex/ を探す)
 %% 変換する   makeTutorial            (この tex を RefactoredSlide で refactoredslide-tutorial.pptx に。アプリの［▶ PowerPoint に書き出す］と同じ)
-%% 動画       makeTutorialVideo       (AnimatedSlide で読み上げて録画。Linux 側が作る)
+%% 動画       makeTutorialVideo       (AnimatedSlide で読み上げて録画)
 %%
 %% 見た目は研究室のスライドのテンプレート (MsipLabSlideTemplate) と同じ。この資料そのものが変換の見本で、
 %% 箇条書き・番号・段階 (\item<2->)・数式・表・tikz の図・ブロック・参考文献の欄 (textpos) を一通り使う。
@@ -17,7 +17,7 @@
 \subtitle{PDF と beamer の TeX を、PowerPoint で直せるスライドに}
 \author[村松 正吾]{村松 正吾}
 \institute[新潟大学]{新潟大学 工学部 工学科 電子情報通信プログラム\\新潟大学大学院 総合学術研究科 アニメ・映像資源科学プログラム}
-\date[2026年11月]{2026年11月\\[1mm]{\footnotesize 対応するアプリのバージョン：0.17.0（2026-12-06）}}
+\date[2026年12月]{2026年12月\\[1mm]{\footnotesize 対応するアプリのバージョン：1.0.0（2026-12-06）}}
 
 \begin{document}
 
@@ -134,8 +134,8 @@
     Windows で[*PowerPoint]があれば、元の PDF と照合して配置を直します。}
   \aslcue{mark:2 expr=thinking}
   \begin{itemize}
-    \item \positive{MATLAB} R2026b（単独アプリなら MATLAB は要りません）
-    \item 共通の部品 \positive{SlideCore}（共有のフォルダ・単独アプリには同梱）
+    \item \positive{MATLAB} R2026b
+    \item 共通の部品 \positive{SlideCore}（ツールボックスなど配る形には同梱）
     \item \positive{Python} 3.10 以上（初めてのときに［Python の準備］）
     \item \positive{TeX Live}（\cmd{latexmk}。TeX から変換するときだけ）
     \item \positive{PowerPoint}（Windows。照合するときだけ）
@@ -148,10 +148,11 @@
 
 %=============================================================
 \begin{frame}{入れ方}
-  \narration{入れ方は三通りです。
-    MATLAB を持っている人は、[*共有フォルダ]をコピーするか、[*ツールボックス]をダブルクリックします。
-    MATLAB を持っていない人は、[*単独アプリ]のインストーラーを使います。
-    無料の MATLAB Runtime も一緒に入ります。}
+  \narration{入れ方です。
+    MATLAB を持っている人は、[*ツールボックス]を GitHub から落として、ダブルクリックします。
+    開発する人は、アプリと SlideCore を、[*並べて]置きます。
+    MATLAB を持っていない人のための[*単独アプリ]は、公開していません。
+    配る人が用意していれば、そのインストーラーを使います。}
   \aslcue{mark:1 act=point}
   \aslcue{mark:3 expr=happy act=point}
   \centering\footnotesize
@@ -159,15 +160,16 @@
     \toprule
     形 & 向いている人 & 入れ方 \\
     \midrule
-    \positive{共有フォルダ} & MATLAB を持っている & 自分の MATLAB Drive にコピー \\
     \positive{ツールボックス} & MATLAB を持っている & \cmd{.mltbx} をダブルクリック \\
-    \positive{単独アプリ} & MATLAB を持っていない & インストーラー \\
+    GitHub から取る & 開発する・最新を使う & SlideCore と\positive{並べて}置く \\
+    \positive{単独アプリ} & MATLAB を持っていない & 公開していない（配る人から） \\
     \bottomrule
   \end{tabular}
   \vskip4mm
   \raggedright
   \begin{itemize}
-    \item MATLAB で始めるとき：\cmd{rcsSetup} → \cmd{RefactoredSlideApp}
+    \item 取ってくる所：\cmd{github.com/msiplab/RefactoredSlide}（\cmd{.mltbx} は Releases）
+    \item MATLAB で：\cmd{rcsSetup} → \cmd{RefactoredSlideApp}（ツールボックスなら後ろだけ）
     \item 画面の言語は右上の欄で 日本語 / English を選ぶ
   \end{itemize}
 \end{frame}

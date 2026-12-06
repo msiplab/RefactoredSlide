@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Shogo Muramatsu
 """RefactoredSlide: 書き出した .pptx を PowerPoint で描かせ、元の PDF の字の位置と照合して文字の箱を直す (Windows の PowerPoint)
 
   python pptx_fit.py probe  fit.json <回>   確かめ用の .pptx を作り、<work>/round<回>/decks.json に書く

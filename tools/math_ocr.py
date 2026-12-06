@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Shogo Muramatsu
 """RefactoredSlide: 数式の絵を pix2tex (LaTeX-OCR、MIT) で読み、LaTeX にする (PC の中だけで動く。外には送らない)
 
   python math_ocr.py list.json out.json     (pptx_build.py が呼ぶ。数式 OCR 用の Python (rcs.mathOcrEnv) で)

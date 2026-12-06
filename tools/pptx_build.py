@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Shogo Muramatsu
 """RefactoredSlide: PDF (と beamer の組版の印) から、半編集可能な PowerPoint (.pptx) を組み立てる
 
   python pptx_build.py spec.json      (RefactoredSlide の rcs.convert が spec.json を書いて呼ぶ)

@@ -1,5 +1,5 @@
 classdef RefactoredSlideApp < handle
-% RECONSTRUCTEDSLIDEAPP  PDF / beamer の TeX を、半編集可能な PowerPoint にするアプリ
+% REFACTOREDSLIDEAPP  PDF / beamer の TeX を、半編集可能な PowerPoint にするアプリ
 %
 %   RefactoredSlideApp                     % 窓を開く
 %   RefactoredSlideApp("lecture.tex")      % 入力を選んだ状態で開く

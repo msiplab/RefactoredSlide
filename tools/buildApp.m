@@ -85,8 +85,8 @@ if strlength(link) > 0, share = "共有リンク: " + link; else, share = "(共�
 t = [
 "RefactoredSlide " + appVer + " (単独アプリ / standalone application)"
 ""
-"MATLAB を持っていない人のための形です。MATLAB を持っている人は、MATLAB Drive の共有フォルダ " + tools + " の"
-"toolbox/RefactoredSlide-<版>.mltbx (ツールボックス) を使ってください。"
+"MATLAB を持っていない人のための形です。MATLAB を持っている人は、ツールボックス RefactoredSlide-<版>.mltbx を使ってください"
+"(https://github.com/msiplab/RefactoredSlide/releases か、共有フォルダ " + tools + " の toolbox/)。"
 share
 ""
 "■ 入れ方"

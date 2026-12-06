@@ -2,13 +2,13 @@
 
 PDF か beamer の TeX を、**PowerPoint で直せるスライド (.pptx)** にする MATLAB アプリです。
 
-- 版: 0.17.0 (2026-12-06)
+- 版: 1.0.0 (2026-12-06)
 - 旧名: ReconstructedSlide (0.15.6 まで。0.16.0 で改名。`rcs.convert` などの名前と `ReconstructedSlideApp` での起動はそのまま使えます)
 - 入力: PDF か beamer の `.tex`
 - 出力: PowerPoint (`.pptx`)。スライドの大きさは元の紙と同じ
 
 使い方の説明は [MANUAL.md](MANUAL.md) (ユーザーマニュアル) にあります。英語版は [MANUAL-en.md](MANUAL-en.md) (User Manual) です。
-初めての方は、チュートリアル「RefactoredSlide 入門」(日英。[docs/tutorial/](docs/tutorial/) の TeX と、PDF・変換した .pptx・読み上げの動画) から。
+初めての方は、チュートリアル「RefactoredSlide 入門」(日英) から。元の TeX は [docs/tutorial/](docs/tutorial/) にあります (PDF・変換した .pptx・読み上げの動画はリポジトリに入れていません。ツールボックスなど配る形に入っているか、TeX から `makeTutorial` で作れます)。
 
 ## できること
 
@@ -19,7 +19,7 @@ PDF か beamer の TeX を、**PowerPoint で直せるスライド (.pptx)** に
 
 - **段階 (オーバーレイ) はアニメーションに**: 続くページでページ番号が同じもの (beamer の `\pause`・`\item<2->`・`[<+->]`・`\only`・`\uncover` などの段階) は、PowerPoint の 1 枚にまとめます。段階のページを比べて変化を見分け、PowerPoint のアニメーションにします: 後の段階で出る文字 (箇条書きは項目ごと)・図 → クリックの「表示」、途中で消えるもの (`\only`) → 「非表示」、段階で上下に動く文字 → 「軌跡」、薄く見せておく字 (`\setbeamercovered{transparent}`) → 「透明」で薄く出しておき、その段階で濃く。PowerPoint の編集の画面には、最後の段階 (できあがり) の形が見えます。画面の［ページ番号が同じページ … 1 枚にまとめ、クリックのアニメーションにする］(既定はオン) を外すと、今までどおり 1 ページ 1 枚です。
 - **数式**: TeX から変換したときは、組版のときに数式の始めと終わりに印を書かせるので、文の中の数式も含めて**数式の範囲を正確に**見つけ、すべて元のとおりの絵にします (数式の前後の文字は、元の位置に置く別の箱になります)。PDF だけのときは、行列・分数・大きな括弧など縦に組んだ数式を字体と並びから見つけて絵にし、文の中の数式は文字のまま (添字は PowerPoint の上付き・下付き) にします。TeX から変換したときは、数式の絵に **IguanaTeX** (PowerPoint のアドイン) の印 (式の TeX) を付けるので、IguanaTeX で選んで［Edit LaTeX display］すれば式を直して組み直せます。式の元は SyncTeX と字の照らし合わせで探し、自分の命令 (`\newcommand`) は tex のフォルダの `.sty` から読み込みます (beamer に頼る `.sty` にしか無い命令を使う式と、元の分からない式は絵だけ)。組版は LuaLaTeX です。
-- **元の PDF と照合して配置を直す** (Windows の PowerPoint があるとき。既定はオン): 書き出した .pptx を PowerPoint に描かせ、元の PDF の字の位置と比べて、文字の箱ごとに直します: 箱の位置 (最初の行の左と基準線)、字の間隔 (段落ごと。PowerPoint の字体の幅の違い)、行間と段落の前の空き、折り返し (位置か行の数が元と違う段落は、元の行の終わりで改行します)。5 回描いて直し (字の位置は MATLAB で 1 画素より細かく測ります。OCR で読んだページは字の大きさも合わせます)、最後に残ったずれをログに知らせます。数式の絵・図・背景は元の位置のまま動かしません。数式は PowerPoint の数式にはしません (絵のまま。PDF だけのときの文の中の数式は文字のまま)。チュートリアル (28 枚) で 1 分ほど増えます。
+- **元の PDF と照合して配置を直す** (Windows の PowerPoint があるとき。既定はオン): 書き出した .pptx を PowerPoint に描かせ、元の PDF の字の位置と比べて、文字の箱ごとに直します: 箱の位置 (最初の行の左と基準線)、字の間隔 (段落ごと。PowerPoint の字体の幅の違い)、行間と段落の前の空き、折り返し (位置か行の数が元と違う段落は、元の行の終わりで改行します)。5 回描いて直し (字の位置は MATLAB で 1 画素より細かく測ります。OCR で読んだページは字の大きさも合わせます)、最後に残ったずれをログに知らせます。数式の絵・図・背景は元の位置のまま動かしません。数式は PowerPoint の数式にはしません (絵のまま。PDF だけのときの文の中の数式は文字のまま)。AnimatedSlide のチュートリアル (28 枚) で 1 分ほど増えます。
 - **数式を見分ける**: PDF だけのときも、字体 (数式の字体か) と字 (ギリシャ文字・数式の記号・斜体の 1 字の変数は数式らしく、和文・3 字以上の英単語は本文らしい) から行の数式らしさを決め、ほぼ数式だけの行 (別行立ての式) と、小さな字が上下に重なる行 (`\tfrac12` などの小さな分数) は元のとおりの絵にします (beamer の既定のように数式も本文の字体で組んだ PDF でも)。本文に混じる式は文字のままです。
 - **数式の絵を LaTeX に (pix2tex)**: 元の TeX の分からない数式の絵 (PDF だけのときの数式、TeX の元を見つけられなかった数式) を pix2tex (LaTeX-OCR) で読み、IguanaTeX の印を付けます。式の前に「pix2tex で読んだ式」の注釈が入るので、IguanaTeX で確かめて直してください (読み違いがあります)。この PC の中だけで動きます (式の絵を外に送りません)。初めてのときは画面の［数式 OCR の準備］で入れます (PyTorch を含むので数 GB・数分)。
 - **色の付いた枠で分ける**: ページの中の色の付いた枠 (beamer のブロック・色の箱・図) の範囲を Image Processing Toolbox で見つけ、枠をまたいで字を 1 行にしたり、行を段落・リストにつないだりしません (ブロックの中の行と、横の図の説明が同じ高さにあると 1 行につながっていました)。
@@ -34,27 +34,33 @@ PDF か beamer の TeX を、**PowerPoint で直せるスライド (.pptx)** に
 
 ## 入れ方
 
-3 つの形があります (AnimatedSlide・VoicedSlide と同じ)。ツールボックスと単独アプリは、配る人が用意する MATLAB Drive の共有フォルダ (この文書では仮に **`slidetools`** と書きます。閲覧のみ。どれを選ぶかは中の `README.txt`) に、フォルダの形は共有フォルダ **`refactoredslide`** (研究室のメンバーに共有しています。閲覧のみ) にあります。
+| だれが | 入れ方 |
+|---|---|
+| MATLAB を持っている人 (かんたん) | [Releases](https://github.com/msiplab/RefactoredSlide/releases) の `RefactoredSlide-<版>.mltbx` (ツールボックス) をダブルクリックで入れ、`RefactoredSlideApp`。SlideCore は同梱 |
+| MATLAB を持っている人 (開発する・最新の main を使う) | このリポジトリと [SlideCore](https://github.com/msiplab/SlideCore) を同じフォルダに並べて置き、`rcsSetup` → `RefactoredSlideApp` (下のコマンド) |
+| MATLAB を持っていない人 | 単独アプリは公開していません。MATLAB Compiler を持つ人が `tools/buildApp` で作って渡せます。作り方と、受け取った人の入れ方は [MANUAL.md の 3.2 節](MANUAL.md#32-matlab-を持っていない人) |
+| 配る人から受け取った人 | 配る人の共有フォルダにあるツールボックス・フォルダの形・単独アプリを使います |
 
-| 形 | 向いている人 | 入れ方 |
-|---|---|---|
-| 共有フォルダ `refactoredslide` | MATLAB を持っている人 | 自分の MATLAB Drive にコピーし、そのフォルダで `rcsSetup` → `RefactoredSlideApp` |
-| ツールボックス `RefactoredSlide-<版>.mltbx` | MATLAB を持っている人 | ダブルクリックで入れ、`RefactoredSlideApp` |
-| 単独アプリ (Windows / Linux) | MATLAB を持っていない人 | `installer/` の RefactoredSlideInstaller (無料の MATLAB Runtime も入る) |
-
-どの形でも、Python 3.10 以上 (初めてのときに［Python の準備］) と、TeX を入力にするときは TeX Live (`latexmk`) が要ります。
-
-## 使い方
+```bash
+git clone https://github.com/msiplab/SlideCore.git
+git clone https://github.com/msiplab/RefactoredSlide.git
+```
 
 ```matlab
 cd RefactoredSlide
-rcsSetup                % SlideCore を探してパスに足す (RefactoredSlideApp も自動で呼ぶ)
+rcsSetup             % RefactoredSlide と SlideCore をパスに足す (MATLAB を開くたびに 1 回)
 RefactoredSlideApp   % 窓を開く
 ```
 
+どの形でも、Python 3.10 以上 (初めてのときに［Python の準備］) と、TeX を入力にするときは TeX Live (`latexmk`) が要ります。詳しくは [MANUAL.md の 3 章](MANUAL.md#3-入れ方と準備) にあります。
+
+## 使い方
+
+`RefactoredSlideApp` で窓を開きます (ツールボックスで入れたときはそのまま。GitHub から取ったときは、上のとおりそのフォルダで。`RefactoredSlideApp` は `rcsSetup` を自動で呼びます)。
+
 1. 初めてのときは［Python の準備］を押します (python-pptx・pdfplumber・pypdf をこの PC に入れます。ネットにつなぎます。1 分ほど)。
 2. ［選ぶ…］で PDF か `.tex` を選びます。出力は同じ名前の `.pptx` になります。
-3. ［▶ PowerPoint に書き出す］を押します。進み具合の帯が出ます (［中止］で区切りまで進んで止めます)。チュートリアル (28 枚) の tex で 3〜4 分 (照合を含む)、照合しない PDF なら 30 秒ほどです。
+3. ［▶ PowerPoint に書き出す］を押します。進み具合の帯が出ます (［中止］で区切りまで進んで止めます)。AnimatedSlide のチュートリアル (28 枚) の tex で 3〜4 分 (照合を含む)、照合しない PDF なら 30 秒ほどです。
 4. ［PowerPoint で開く］で確かめます。［終了］で窓を閉じます。
 
 ［PowerPoint で描いて元の PDF と照合し、…直す］(PowerPoint のある Windows では既定でオン) を外すと、照合せずに書き出します (速い)。
@@ -77,10 +83,10 @@ T = rcs.features()                             % この PC で使える機能の
 ## 要るもの
 
 - MATLAB (R2026b で確認)
-- 共通の部品 **SlideCore** (`+slc`。隣のフォルダ `../SlideCore`、または環境変数 `SLIDECORE_ROOT`)。0.19.0 以上
+- 共通の部品 **[SlideCore](https://github.com/msiplab/SlideCore)** (`+slc`。ツールボックスなど配る形には同梱。GitHub から取ったときは隣のフォルダ `../SlideCore`、または環境変数 `SLIDECORE_ROOT`)。0.19.0 以上
 - TeX を入力にするとき: TeX Live (`latexmk`) と beamer。LuaLaTeX・pdfLaTeX・XeLaTeX のどれでも変換できます (tex のフォルダの `latexmkrc` の設定に従い、無ければ LuaLaTeX)。ただしセリフを `s2vnarration.sty` で書いた tex は LuaLaTeX で組版します (`s2vnarration.sty` が LuaLaTeX を要るため)
 - Python 3.10 以上 (［Python の準備］が専用の環境を作ります。Windows: `%LOCALAPPDATA%\reconstructedslide\python`、ほか: `~/.local/share/reconstructedslide/python`)
-- Poppler の `pdfinfo` (TeX Live にも入っています)
+- Poppler の `pdfinfo` (枠の見分けと OCR には `pdftoppm`・`pdftotext`、PDF からセリフを取り出すには `pdfdetach` も。どれも TeX Live に入っています)
 - 数式 OCR を使うとき: Python 3.10〜3.12 (［数式 OCR の準備］が別の環境を作り、pix2tex と PyTorch を入れます。Windows: `%LOCALAPPDATA%\reconstructedslide\python-math`。Windows の ARM の PC では x64 の Python を使います)
 - 枠の見分け: Image Processing Toolbox (無ければ枠で分けません)。OCR: Computer Vision Toolbox
 

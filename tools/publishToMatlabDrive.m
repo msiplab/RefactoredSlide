@@ -9,7 +9,7 @@ function dest = publishToMatlabDrive(dest)
 %     resources/, samples/ (見本の tex), tests/, README.md, MANUAL.md・MANUAL-en.md と docs/manual/figures/ (マニュアルの画面写真)・refactoredslide-manual.pdf・-en.pdf (組版してあれば), CHANGELOG.md, LICENSE,
 %     docs/tutorial/ (チュートリアルの元の tex など) と、一番上にチュートリアルの PDF・.pptx・動画・HTML (できていれば。日英),
 %     SlideCore/ (共通の部品 +slc・latex・tools・resources を同梱。AnimatedSlide・VoicedSlide と同じ。rcsSetup が見つける)
-%   コピーしないもの: CLAUDE.md (開発者向け), tools/ の組み立ての道具 (このファイル・buildToolbox・buildApp), dist/, .git
+%   コピーしないもの: tools/ の組み立ての道具 (このファイル・buildToolbox・buildApp), dist/, .git
 %   Python の部品 (python-pptx・pdfplumber・pypdf) は同梱しない (利用者の PC で［Python の準備］が入れる)。
 %
 %   コピー先のフォルダは作り直す (消えたファイルが残らないように)。ただしコピー先の直下にある利用者のファイルには触れない。

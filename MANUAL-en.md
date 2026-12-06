@@ -1,12 +1,12 @@
 # RefactoredSlide User Manual
 
-For app version 0.17.0 (2026-12-06). Formerly ReconstructedSlide (up to 0.15.6)
+For app version 1.0.0 (2026-12-06). Formerly ReconstructedSlide (up to 0.15.6)
 
 RefactoredSlide is a MATLAB app that turns PDF slides and beamer TeX into **slides you can edit in PowerPoint (.pptx)**. Backgrounds, figures and equations become pictures that look exactly like the original; titles, body text and bullet lists become text you can edit in PowerPoint.
 
-This document explains how to use the app, step by step. The same content is available as a PDF, `refactoredslide-manual-en.pdf` (in the top folder of the shared folder and the standalone app; built from `docs/manual/refactoredslide-manual-en.tex` with `latexmk`). The Japanese version is `MANUAL.md` / `refactoredslide-manual.pdf`. A short introduction is in `README.md`, and the change history in `CHANGELOG.md`. RefactoredSlide shares the common component SlideCore with its sister apps VoicedSlide (makes narrated videos) and AnimatedSlide (presents together with a character). It was developed with MATLAB Agentic Toolkit and Claude Code.
+This document explains how to use the app, step by step. The same content is available as a PDF, `refactoredslide-manual-en.pdf` (in the top folder of the distributed forms such as the toolbox; if you got the app from GitHub, build it from `docs/manual/refactoredslide-manual-en.tex` with `latexmk`). The Japanese version is `MANUAL.md` / `refactoredslide-manual.pdf`. A short introduction is in `README.md`, and the change history in `CHANGELOG.md`. RefactoredSlide shares the common component SlideCore with its sister apps VoicedSlide (makes narrated videos) and AnimatedSlide (presents together with a character). It was developed with MATLAB Agentic Toolkit and Claude Code.
 
-**New users — tutorial**: "Introduction to RefactoredSlide" explains how to use the app in 22 slides. It is written in TeX with the same look as our lab's slide template, and the PowerPoint file converted from that TeX with this app is distributed with it (`refactoredslide-tutorial-en.pdf` and `.pptx` in the top folder of the shared folder and the standalone app, and the narrated video `Introduction to RefactoredSlide.mp4`; the Japanese version has no `-en`). The source TeX is in `docs/tutorial/`; choose it in the app to try the conversion.
+**New users — tutorial**: "Introduction to RefactoredSlide" explains how to use the app in 22 slides. It is written in TeX with the same look as our lab's slide template, and the PowerPoint file converted from that TeX with this app is distributed with it (`refactoredslide-tutorial-en.pdf` and `.pptx` in the top folder of the distributed forms such as the toolbox, and the narrated video `Introduction to RefactoredSlide.mp4`; the Japanese version has no `-en`; they are included only when the distributor has built them). The source TeX is in `docs/tutorial/`; choose it in the app to try the conversion (the GitHub repository contains only this TeX).
 
 ## Contents
 
@@ -51,7 +51,8 @@ The slide size is the same as the original page. Your tex file is never modified
 
 | Item | Used for | Without it |
 |---|---|---|
-| MATLAB (tested with R2026b) | The app itself | Use the standalone app (MATLAB Runtime) |
+| MATLAB (tested with R2026b) | The app itself | No standalone app is published (Section 3.2) |
+| The common component SlideCore (0.19.0 or later) | Typesetting TeX, narration, display language and colors | The app cannot start. Bundled in the toolbox (Section 3.1) |
 | Python 3.10 or later | Writing PowerPoint (python-pptx, pdfplumber, pypdf) | Cannot convert. Install with [Set up Python] |
 | Poppler (`pdfinfo`, `pdftoppm`, `pdftotext`, `pdfdetach`) | Reading PDFs and rendering them as pictures | Included in TeX Live, so TeX Live is enough |
 | TeX Live (`latexmk`, LuaLaTeX) and beamer | Converting from TeX | Only PDF conversion is possible |
@@ -65,23 +66,100 @@ You can check what is available on this PC with the [Available features] button 
 
 ## 3. Installation and setup
 
-### 3.1 Three forms
+### 3.1 If you have MATLAB
+
+There are two ways.
+
+**A. Toolbox (the easy way)**
+
+1. Download `RefactoredSlide-<version>.mltbx` from <https://github.com/msiplab/RefactoredSlide/releases>.
+2. Double-click it to install. The common component SlideCore is bundled, so there is nothing else to install.
+3. Type `RefactoredSlideApp` in the MATLAB Command Window.
+
+To update, double-click the new `.mltbx` (it replaces the previous version). To remove it, use [Add-Ons] → [Manage Add-Ons] in MATLAB.
+
+**B. Get it from GitHub (for developers, or to use the latest main)**
+
+Put the app and SlideCore side by side in the same parent folder.
+
+```bash
+git clone https://github.com/msiplab/SlideCore.git
+git clone https://github.com/msiplab/RefactoredSlide.git
+```
+
+Without git, download both with [Code] → [Download ZIP] on GitHub, extract them, and rename the folders to `SlideCore` and `RefactoredSlide` (remove the trailing `-main`).
+
+Then in MATLAB:
+
+```matlab
+cd RefactoredSlide
+rcsSetup              % add RefactoredSlide and SlideCore to the path (once per MATLAB session)
+RefactoredSlideApp    % open the window
+```
+
+`RefactoredSlideApp` calls `rcsSetup` itself, so typing just `RefactoredSlideApp` in this folder also works. `rcsSetup` looks for SlideCore in this order: `SlideCore` inside this folder (bundled in the distributed forms) → the sibling folder `../SlideCore` → the location in the environment variable `SLIDECORE_ROOT`. SlideCore 0.19.0 or later is required (an error tells you if it is older). To update, run `git pull` in both folders.
+
+### 3.2 If you do not have MATLAB
+
+No standalone app (the form that runs on the free MATLAB Runtime) is published. Someone with MATLAB Compiler builds it and hands it to people without MATLAB, for example in the same lab or department. If a distributor has put one in a shared folder, see Section 3.3 as well.
+
+**Building the standalone app yourself**
+
+You need three things.
+
+- MATLAB with MATLAB Compiler (`buildApp` stops with an error without it). To use OCR and similar features in the standalone app, install those toolboxes too ([Chapter 2](#2-requirements)).
+- This repository and SlideCore side by side (way B in Section 3.1).
+- A PC running the target OS. MATLAB Compiler builds only for the OS it runs on (build the Windows version on Windows and the Linux version on Linux).
+
+```matlab
+cd RefactoredSlide
+addpath tools
+buildApp                         % builds into dist/app-win64/ (Linux: dist/app-glnxa64/); takes several minutes
+buildApp("", Installer=false)    % only the executable, in the same place (for trying; faster)
+```
+
+| Output | Contents |
+|---|---|
+| `installer/` | The installer `RefactoredSlideInstaller`. The receiver installs with this (it downloads the free MATLAB Runtime) |
+| `app/` | The executable `RefactoredSlide.exe` (on Linux, `RefactoredSlide` and `run_RefactoredSlide.sh`) |
+| Files beside them | `はじめに.txt` (read-me), `samples/` (beamer samples), `README.md`, `MANUAL.md`, `MANUAL-en.md`, `docs/` (manual screenshots and the tutorial TeX), `LICENSE` |
+
+- SlideCore and the `LICENSE` files of this app and of SlideCore are bundled inside the app.
+- The manual and tutorial PDFs are not in git, so they are placed beside the app only if you typeset them first (run `latexmk` in `docs/manual` and `docs/tutorial`). The tutorial `.pptx` and videos are also included only if you have made them.
+- The shared-folder name and link written in `はじめに.txt` come from an add-on's `settings.json` (`toolsFolder`, `shareLink`; see `ADDONS.md` in SlideCore). Without an add-on, the placeholder name `slidetools` and "ask the person who distributed it for the location" are written.
+- When you hand the app to others, follow the terms of the MATLAB license used for the build (some licenses, such as academic ones, restrict the purpose or who may receive it). The app itself is under this app's license (MIT; [Chapter 17](#17-privacy-and-licenses)). External tools such as Python and TeX Live are not bundled.
+
+**Using the standalone app (for the receiver)**
+
+1. Get the whole output folder (`app-win64` and so on).
+2. Run `RefactoredSlideInstaller` in `installer/`. An internet connection is required. The free MATLAB Runtime (several GB) is downloaded, so the first installation takes a while. On Windows, a warning for an app without a code signature may appear; proceed with [More info] → [Run anyway].
+3. On Windows, start RefactoredSlide from the Start menu. Starting takes a little while until the MATLAB Runtime is up (on Windows a splash screen is shown).
+
+- On a PC that already has the MATLAB Runtime of the same release as the build, you can run the executable in `app/` directly. On Linux, use `./run_RefactoredSlide.sh <MATLAB Runtime folder>`.
+- Giving a PDF or TeX file, as in `RefactoredSlide.exe lecture.tex`, opens the app with that file selected.
+- External tools must be installed on that PC, as with the MATLAB version: Python 3.10 or later (press [Set up Python] the first time), TeX Live to convert from TeX, and PowerPoint (Windows) for fitting.
+- What it cannot do: converting from MATLAB commands ([Chapter 14](#14-converting-without-the-window)) is for the MATLAB version only. The Text Detection add-on may not work even when installed (check with [Try OCR now], [Chapter 13](#13-available-features)).
+- To update, run the installer of the new version.
+
+### 3.3 If a distributor has prepared a shared folder
+
+A distributor (such as your lab) may have put the following forms in a MATLAB Drive shared folder. There is no public shared folder; ask the person who distributes it where it is.
 
 | Form | For | How to install |
 |---|---|---|
 | Shared folder `refactoredslide` (MATLAB Drive) | People with MATLAB | Copy it to your own MATLAB Drive, then in that folder run `rcsSetup` → `RefactoredSlideApp` |
-| Toolbox `RefactoredSlide-<version>.mltbx` | People with MATLAB | Double-click to install, then run `RefactoredSlideApp` |
+| Toolbox `RefactoredSlide-<version>.mltbx` | People with MATLAB | Double-click to install, then run `RefactoredSlideApp` (same as A) |
 | Standalone app (Windows / Linux) | People without MATLAB | RefactoredSlideInstaller in `installer/` (the free MATLAB Runtime is downloaded too) |
 
-The toolbox and the standalone apps are in the MATLAB Drive shared folder prepared by whoever distributes the app (called **`slidetools`** in this manual; view only), and the folder form is in the shared folder **`refactoredslide`** (view only). Shared folders are overwritten by the next update, so copy them to your own Drive before use.
+The toolbox and the standalone apps are in the MATLAB Drive shared folder prepared by whoever distributes the app (called **`slidetools`** in this manual; view only), and the folder form is in the shared folder **`refactoredslide`** (view only). Shared folders are overwritten by the next update, so copy them to your own Drive before use. SlideCore is bundled in every form.
 
-### 3.2 Setting up Python (first time)
+### 3.4 Setting up Python (first time)
 
 Press [Set up Python] to create a Python environment for writing PowerPoint and install python-pptx, pdfplumber and pypdf (needs the internet; about a minute). Python 3.10 or later is required (install it from python.org).
 
-Location of the environment: `%LOCALAPPDATA%\reconstructedslide\python` on Windows, `~/.local/share/reconstructedslide/python` elsewhere.
+Location of the environment: `%LOCALAPPDATA%\reconstructedslide\python` on Windows, `~/.local/share/reconstructedslide/python` elsewhere. You can also point to a python directly with the environment variable `RECONSTRUCTEDSLIDE_PYTHON`.
 
-### 3.3 Setting up math OCR (only if you use it)
+### 3.5 Setting up math OCR (only if you use it)
 
 Press [Set up math OCR] to install pix2tex and PyTorch into a separate environment and download the recognition model (weights) (several GB, several minutes). Python 3.10 to 3.12 is required. On Windows ARM PCs (Snapdragon etc.), an x64 Python is chosen because all the packages are available for it.
 
@@ -107,6 +185,7 @@ Location of the environment: `%LOCALAPPDATA%\reconstructedslide\python-math` on 
 | Read math pictures without known TeX source with pix2tex... | Math OCR (on by default once set up). If not, [Set up math OCR] |
 | ▶ Export to PowerPoint | Starts the conversion |
 | Open in PowerPoint | Opens the exported `.pptx` |
+| Add-ons… | Add or remove add-ons (folders bundling TeX themes and more; [Chapter 6](#6-converting-from-tex-beamer)) |
 | Available features | List of features available on this PC ([Chapter 13](#13-available-features)) |
 | Quit | Closes the window |
 | Bottom pane | Progress and messages (log) |
@@ -118,7 +197,7 @@ Checkboxes for unavailable features are grayed out; hover over them to see why.
 1. The first time, press [Set up Python].
 2. Choose a PDF or `.tex` with [Choose...].
 3. Change the checkboxes if needed (the defaults are usually fine).
-4. Press [▶ Export to PowerPoint]. A progress bar appears (see the table below). The tutorial tex (28 slides) takes 3 to 4 minutes (including fitting); a PDF without fitting takes about 30 seconds.
+4. Press [▶ Export to PowerPoint]. A progress bar appears (see the table below). The AnimatedSlide tutorial tex (28 slides) takes 3 to 4 minutes (including fitting); a PDF without fitting takes about 30 seconds.
 
    | Message | How it advances |
    |---|---|
@@ -198,7 +277,7 @@ On Windows with PowerPoint, the exported `.pptx` is rendered by PowerPoint and c
 - Line breaks (paragraphs whose wrap positions or number of lines differ from the original get line breaks at the original line ends)
 - Font size too, on pages read by OCR
 
-It renders and corrects five times, and reports the remaining differences (slides with boxes whose number of lines or line breaks differ from the original) in the bottom pane. Equation pictures, figures and the background stay where they are. Fitting adds about a minute for the tutorial (28 slides).
+It renders and corrects five times, and reports the remaining differences (slides with boxes whose number of lines or line breaks differ from the original) in the bottom pane. Equation pictures, figures and the background stay where they are. Fitting adds about a minute for the AnimatedSlide tutorial (28 slides).
 
 During fitting, RefactoredSlide uses PowerPoint (the same PowerPoint for all five passes). A PowerPoint that was already open is not closed (PowerPoint is quit only if the app started it).
 
@@ -249,6 +328,9 @@ T = rcs.features(Try=true)                        % actually try OCR
 | `Ocr` | `true` if Computer Vision Toolbox is available | Read pages without text with OCR |
 | `OcrModel` | `"japanese"` | OCR language (`"japanese"` / `"english"`) |
 | `MathOcr` | `true` once set up | Read equations without known TeX source with pix2tex |
+| `Tables` | `true` | Rebuild tables (`tabular`) as PowerPoint tables (TeX input; `false`: one text box per column) |
+| `Shapes` | `true` | Rebuild frames around text as PowerPoint shapes (TeX input; `false`: they stay pictures) |
+| `CleanNotes` | `false` | Remove pointer marks and `@` lines from the notes, leaving plain sentences |
 | `Dpi` / `FigDpi` | 200 / 300 | Resolution of the background / of figure and equation pictures |
 | `Progress` | none | Function `fn(message)` that receives messages (the bottom pane) |
 | `Bar` | none | Function `fn(fraction, message)` for the progress bar; fraction is 0 to 1 (NaN while typesetting) |
