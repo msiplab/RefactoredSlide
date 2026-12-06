@@ -1,0 +1,57 @@
+%% refactoredslidemanual.sty --- RefactoredSlide ユーザーマニュアルの体裁 (AnimatedSlide・VoicedSlide のマニュアルと同じ作り。色は MSIP Lab の緑 #008855)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{refactoredslidemanual}[2026/11/01]
+\RequirePackage[a4paper,margin=22mm]{geometry}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{amssymb}
+\RequirePackage{array,booktabs,tabularx,longtable}
+% 表が段落の字下げ (1 字) の位置から始まると、その分だけ右にはみ出す (Overfull \hbox 10pt が表ごとに出ていた)
+\AddToHook{env/tabularx/before}{\noindent}
+% 空白の少ない長いコード (\code) の行で右にはみ出さないよう、行の伸びに余裕を持たせる
+\setlength{\emergencystretch}{3em}
+\RequirePackage{enumitem}
+\RequirePackage{fancyvrb}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning}
+\RequirePackage{url}
+\RequirePackage[hidelinks]{hyperref}
+
+\definecolor{rcsgreen}{HTML}{008855}
+\definecolor{rcspale}{HTML}{E6F3EE}
+\definecolor{rcsblue}{HTML}{2E75B6}
+\definecolor{rcsorange}{HTML}{C55A11}
+\graphicspath{{figures/}}
+\setlist{itemsep=1pt, topsep=3pt}
+
+% 見出しの色
+\renewcommand{\headfont}{\gtfamily\sffamily\color{rcsgreen}}
+
+% 画面のボタン・項目の名前
+\newcommand{\ui}[1]{\textbf{［#1］}}
+% コード・ファイル名 (% # _ & \ もそのまま書ける。表の中では % と # を使わない)
+\DeclareRobustCommand{\code}{\begingroup
+  \catcode`\\=12 \catcode`\%=12 \catcode`\#=12 \catcode`\_=12 \catcode`\&=12
+  \catcode`\~=12 \catcode`\$=12 \catcode`\^=12 \rcs@code}
+\def\rcs@code#1{\texttt{\detokenize{#1}}\endgroup}
+\newcommand{\bs}{\textbackslash}
+% キー
+\newcommand{\key}[1]{\fcolorbox{gray!60}{gray!10}{\footnotesize\strut #1}}
+
+% 囲み (注意・補足)
+\newtcolorbox{note}[1]{enhanced, breakable, colback=rcspale, colframe=rcsgreen,
+  boxrule=0.6pt, arc=2pt, left=2mm, right=2mm, top=1mm, bottom=1mm,
+  fonttitle=\gtfamily\small, title={#1}}
+\newtcolorbox{warn}[1]{enhanced, breakable, colback=rcsorange!8, colframe=rcsorange,
+  boxrule=0.6pt, arc=2pt, left=2mm, right=2mm, top=1mm, bottom=1mm,
+  fonttitle=\gtfamily\small, title={#1}}
+
+% 流れ図の箱
+\tikzset{rcsstep/.style={draw=rcsgreen, thick, rounded corners=3pt, fill=rcspale,
+  align=center, minimum height=11mm, minimum width=19mm}}
+
+% 例 (Verbatim) の体裁
+\fvset{frame=single, rulecolor=\color{rcsgreen!60}, fontsize=\small, xleftmargin=2mm, xrightmargin=2mm}
+
+\endinput

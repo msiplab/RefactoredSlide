@@ -1,0 +1,419 @@
+%%
+%% RefactoredSlide User Manual (A4, LuaLaTeX) --- 英語版
+%%
+%% ビルド   latexmk refactoredslide-manual-en.tex   (latexmkrc で LuaLaTeX を使う)
+%% 内容は MANUAL-en.md と同じ (日本語版 refactoredslide-manual.tex・MANUAL.md ともそろえる)。
+%% 画面の写真は英語の画面の figures/app-en.png・features-en.png。絵文字は字体に無いので言葉で書く。
+%%
+\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage{refactoredslidemanual}
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\appendixname}{Appendix~}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+\renewcommand{\refname}{References}
+
+\title{\textcolor{rcsgreen}{RefactoredSlide} User Manual\\[2mm]
+  \large Turning PDF and beamer slides into slides you can edit in PowerPoint}
+\author{MSIP Lab, Faculty of Engineering, Niigata University\quad Shogo Muramatsu}
+\date{For app version 0.17.0 (2026-12-06). Formerly ReconstructedSlide (up to 0.15.6)\\[2mm]{\small Developed with MATLAB Agentic Toolkit and Claude Code.}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+  \includegraphics[width=0.85\linewidth]{app-en.png}
+\end{center}
+
+\begin{note}{How to read this manual}
+  \begin{itemize}
+    \item The main part (Sections \ref{sec:intro}--\ref{sec:features}) explains how to use the app, step by step. If you are new, Sections \ref{sec:intro}--\ref{sec:flow} are enough to convert your slides.
+    \item The appendices are for when you need them: converting without the window, limitations, troubleshooting, and privacy and licenses.
+    \item Names of buttons and items in the window are written \ui{like this}.
+    \item The same content is in \code{MANUAL-en.md} (Markdown). The Japanese version is \code{MANUAL.md} / \code{refactoredslide-manual.pdf}. A short introduction is in \code{README.md}, the change history in \code{CHANGELOG.md}.
+  \end{itemize}
+\end{note}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+%=============================================================
+\section{What it does}\label{sec:intro}
+%=============================================================
+
+RefactoredSlide is a MATLAB app that turns PDF slides and beamer \TeX{} into \textbf{slides you can edit in PowerPoint (.pptx)}. Backgrounds, figures and equations become pictures that look exactly like the original; titles, body text and bullet lists become text you can edit in PowerPoint. It shares the common component SlideCore with its sister apps VoicedSlide (makes narrated videos) and AnimatedSlide (presents together with a character).
+
+\paragraph{New users (tutorial)} ``Introduction to RefactoredSlide'' explains how to use the app in 22 slides. It is written in \TeX{} with the same look as our lab's slide template, and the PowerPoint file converted from that \TeX{} with this app is distributed with it (\texttt{refactoredslide-tutorial-en.pdf} and \texttt{.pptx} in the top folder of the shared folder and the standalone app, and the narrated video \texttt{Introduction to RefactoredSlide.mp4}; the Japanese version has no \texttt{-en}). The source \TeX{} is in \texttt{docs/tutorial/}; choose it in the app to try the conversion.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Input & Background & Text & Figures & Bullet lists \\
+\midrule
+beamer \texttt{.tex} & The theme's design itself (bars, title boxes, title-page boxes, logos, footer bar) & Titles and body as editable text (font, size, color, bold and line spacing carried over) & TikZ figures and images as movable pictures & PowerPoint bullets (bullet color = beamer item color) \\
+PDF & A picture of the page with the text removed (shapes and images stay) & Editable text grouped into lines and paragraphs & Part of the background & Markers at line starts (• ▶ - 1. (1) and beamer balls) become PowerPoint bullets \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+It also does the following.
+
+\begin{description}
+  \item[Overlays become animations] Consecutive pages with the same page number (beamer \code{\pause} etc.) are merged into one slide with click animations such as ``Appear'' and ``Disappear'' (Section \ref{sec:overlay}).
+  \item[Equations become pictures] Equations are pictures identical to the original, tagged so they can be edited with IguanaTeX (a PowerPoint add-in). They are not converted to PowerPoint equations (Section \ref{sec:math}).
+  \item[Fitting against the original PDF] The result rendered by PowerPoint is compared with the original PDF, and text positions, letter spacing, line spacing and line breaks are corrected (with PowerPoint on Windows; Section \ref{sec:fit}).
+  \item[OCR] PDFs whose text cannot be extracted (scans, text converted to outlines) are read and turned into text (Section \ref{sec:ocr}).
+  \item[Speaker notes] Narration written with \code{s2vnarration.sty} goes into the speaker notes (Section \ref{sec:notes}).
+\end{description}
+
+The slide size is the same as the original page. Your tex file is never modified.
+
+%=============================================================
+\section{Requirements}\label{sec:req}
+%=============================================================
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+Item & Used for & Without it \\
+\midrule
+MATLAB (tested with R2026b) & The app itself & Use the standalone app (MATLAB Runtime) \\
+Python 3.10 or later & Writing PowerPoint (python-pptx, pdfplumber, pypdf) & Cannot convert. Install with \ui{Set up Python} \\
+Poppler (\texttt{pdfinfo}, \texttt{pdftoppm}, \texttt{pdftotext}, \texttt{pdfdetach}) & Reading PDFs and rendering them as pictures & Included in \TeX{} Live, so \TeX{} Live is enough \\
+\TeX{} Live (\texttt{latexmk}, Lua\LaTeX) and beamer & Converting from \TeX & Only PDF conversion is possible \\
+PowerPoint (Windows) & Fitting against the original PDF & Exports without fitting \\
+Computer Vision Toolbox & OCR of pages without text & Those pages stay pictures \\
+Computer Vision Toolbox Model for Text Detection (add-on) & Finding text regions before OCR & Reads the whole page (white text on colored bars is harder to read) \\
+Image Processing Toolbox & Separating text by colored panels & Panels are not used \\
+Python 3.10 to 3.12 (for math OCR) & Reading equation pictures with pix2tex & Equations without known \TeX{} source are pictures only \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+You can check what is available on this PC with \ui{Available features} (Section \ref{sec:features}).
+
+%=============================================================
+\section{Installation and setup}\label{sec:setup}
+%=============================================================
+
+\subsection{Three forms}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Form & For & How to install \\
+\midrule
+Shared folder \texttt{refactoredslide} (MATLAB Drive) & People with MATLAB & Copy it to your own MATLAB Drive, then in that folder run \texttt{rcsSetup} → \texttt{RefactoredSlideApp} \\
+Toolbox \texttt{RefactoredSlide-<version>.mltbx} & People with MATLAB & Double-click to install, then run \texttt{RefactoredSlideApp} \\
+Standalone app (Windows / Linux) & People without MATLAB & RefactoredSlideInstaller in \texttt{installer/} (the free MATLAB Runtime is downloaded too) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The toolbox and the standalone apps are in the MATLAB Drive shared folder prepared by whoever distributes the app (called \code{slidetools} in this manual; view only), and the folder form is in the shared folder \code{refactoredslide} (view only). Shared folders are overwritten by the next update, so copy them to your own Drive before use.
+
+\subsection{Setting up Python (first time)}
+
+Press \ui{Set up Python} to create a Python environment for writing PowerPoint and install python-pptx, pdfplumber and pypdf (needs the internet; about a minute). Python 3.10 or later is required (install it from python.org).
+
+The environment is in \code{%LOCALAPPDATA%\reconstructedslide\python} on Windows and \code{~/.local/share/reconstructedslide/python} elsewhere.
+
+\subsection{Setting up math OCR (only if you use it)}
+
+Press \ui{Set up math OCR} to install pix2tex and PyTorch into a separate environment and download the recognition model (weights) (several GB, several minutes). Python 3.10 to 3.12 is required. On Windows ARM PCs (Snapdragon etc.), an x64 Python is chosen because all the packages are available for it.
+
+The environment is in \code{%LOCALAPPDATA%\reconstructedslide\python-math} on Windows and \code{~/.local/share/reconstructedslide/python-math} elsewhere. You can also point to a python directly with the environment variable \code{RECONSTRUCTEDSLIDE_MATHPY}.
+
+%=============================================================
+\section{The window}\label{sec:screen}
+%=============================================================
+
+\begin{center}
+  \includegraphics[width=0.85\linewidth]{app-en.png}
+\end{center}
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.6\linewidth}@{}}
+\toprule
+Control & Description \\
+\midrule
+\endhead
+Language (日本語 / English, top right) & Display language. The app reopens when you choose. Shared with VoicedSlide and AnimatedSlide \\
+Brightness (top right) & Match OS / MATLAB, Light or Dark. Remembered for next time \\
+Input (PDF / TeX) & The PDF or \texttt{.tex} to convert. Choose with \ui{Choose...} \\
+Output (.pptx) & Where to write. Choosing an input sets a \texttt{.pptx} with the same name in the same folder \\
+Python packages & Whether they are ready. If not, \ui{Set up Python} \\
+Merge pages with the same page number\dots & Turn overlays into animations (on by default; Section \ref{sec:overlay}) \\
+Rebuild tables (tabular) as PowerPoint tables & Tables become PowerPoint tables (on by default; TeX input) \\
+Rebuild frames around text\dots{} as shapes & Block boxes and colored bands become PowerPoint shapes (on by default; TeX input) \\
+Remove pointer marks\dots{} from the notes & Pointer marks in the notes (\code{[*word]} → word) and \code{@} lines are removed (for handouts; off by default) \\
+Render with PowerPoint, compare with the original PDF\dots & Fitting (on by default on Windows with PowerPoint; Section \ref{sec:fit}) \\
+Read PDF pages without text\dots{} with OCR & OCR (on by default with Computer Vision Toolbox). Choose the language on the right (Japanese (and Latin) / English) \\
+Read math pictures without known TeX source with pix2tex\dots & Math OCR (on by default once set up). If not, \ui{Set up math OCR} \\
+\ui{▶ Export to PowerPoint} & Starts the conversion \\
+\ui{Open in PowerPoint} & Opens the exported \texttt{.pptx} \\
+\ui{Available features} & Features available on this PC (Section \ref{sec:features}) \\
+\ui{Quit} & Closes the window \\
+Bottom pane & Progress and messages (log) \\
+\bottomrule
+\end{longtable}}
+
+Checkboxes for unavailable features are grayed out; hover over them to see why.
+
+%=============================================================
+\section{Basic workflow}\label{sec:flow}
+%=============================================================
+
+\begin{enumerate}
+  \item The first time, press \ui{Set up Python}.
+  \item Choose a PDF or \code{.tex} with \ui{Choose...}.
+  \item Change the checkboxes if needed (the defaults are usually fine).
+  \item Press \ui{▶ Export to PowerPoint}. A progress bar appears (see the table below). The tutorial tex (28 slides) takes 3 to 4 minutes (including fitting); a PDF without fitting takes about 30 seconds.
+  \item Check the messages in the bottom pane (remaining differences after fitting, number of OCR and math OCR results, etc.).
+  \item Check the result with \ui{Open in PowerPoint} and edit it in PowerPoint.
+\end{enumerate}
+
+When you press \ui{▶ Export to PowerPoint}, a progress bar appears.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.5\linewidth}X@{}}
+\toprule
+Message & How it advances \\
+\midrule
+Typesetting the TeX (3 passes in parallel) & No percentage; a moving bar (the 3 passes finish at about the same time) \\
+Looking for pages without text / Running OCR & Per page \\
+Finding colored panels & Per page \\
+Building slides (page n / m) & Per page \\
+Reading equation images with pix2tex & Once for all \\
+Fitting against the original PDF (round n / 5) & Per round \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Pressing \ui{Cancel} on the bar stops at the next break (a page or a fitting round). The 3 typesetting passes are always finished first. If you stop during fitting, the \code{.pptx} is left as of the previous round (if you stop earlier, nothing is written). A PowerPoint that RefactoredSlide started for fitting is closed.
+
+%=============================================================
+\section{Converting from TeX (beamer)}\label{sec:tex}
+%=============================================================
+
+When you choose \TeX, the same tex is typeset three times (normal, design only, decorations only). \code{reconstructedslide.sty} is loaded ahead with \code{latexmk -usepretex}, so your tex is not modified. If the tex folder has a \code{latexmkrc}, its settings are used; otherwise Lua\LaTeX{} is used.
+
+\begin{description}
+  \item[Background] A picture of the theme design alone (bars, title boxes, logos, footer bar).
+  \item[Text] Titles and body as editable text. Fonts are replaced with PowerPoint fonts by a mapping table (BIZ UDGothic, Arial, Courier New, etc.). Lines wrapped by \TeX{} are joined (PowerPoint rewraps them when you edit); lines ended early by \code{\\} etc. and monospaced lines (code) keep their line breaks.
+  \item[Bullet lists] One list is one text box (one paragraph per item, nesting as lower levels, numbering continues).
+  \item[Figures] TikZ figures and images as movable pictures.
+  \item[Blocks] (\code{block}, \code{exampleblock}, \code{alertblock}) The box becomes a transparent picture under the text so it looks the same.
+  \item[Tables] (\code{tabular}) Rebuilt as PowerPoint tables (characters that start at the same x in many rows mark the column starts; cell text keeps its original position; rules stay in the original image). Tables with fewer than two detected column starts, and all tables when [Rebuild tables (tabular) as PowerPoint tables] is off, are placed as one text box per column.
+  \item[Frames] Frames around text (block title and body boxes, \code{\colorbox} bands, outlines) become PowerPoint shapes (color and rounded corners are copied; shadows stay as images). Off with [Rebuild frames around text\dots{} as shapes].
+  \item[Equations] Section \ref{sec:math}.
+\end{description}
+
+\textbf{Add-ons}: put your lab's beamer theme or \code{.sty} files in an add-on (a folder with \code{slideaddon.json}), and they are on the \TeX{} search path during typesetting, so you do not need to copy them into the tex folder. Add or remove add-ons with \ui{Add-ons…}; the list is shared with VoicedSlide and AnimatedSlide. See \code{ADDONS.md} in SlideCore for how to make one.
+
+%=============================================================
+\section{Converting from PDF}\label{sec:pdf}
+%=============================================================
+
+With a PDF alone (made with PowerPoint, Keynote, Word etc., or a PDF without its \TeX{} source), the background is a picture of the page with the text removed, and the PDF text is grouped into lines and paragraphs as editable text.
+
+\begin{description}
+  \item[Bullet lists] Markers at the start of lines (characters such as • ▶ -, shapes such as beamer balls, numbers such as 1. (1)) are detected and turned into PowerPoint bullets. Shape markers are removed from the background (their color is kept).
+  \item[Colored panels] Colored panels on the page (blocks, colored boxes, figures) are detected, and text is never joined into one line, or lines into one paragraph or list, across a panel (Image Processing Toolbox).
+  \item[Invisible text] Invisible text left in the PDF (hidden by \code{\pause} etc.) is not turned into text.
+  \item[Characters without names] Circled numbers (①②\dots) and symbols (✓ ★ etc.) from pifont's \code{\ding} become those characters. Other characters whose names are unknown are not turned into text and stay as pictures.
+  \item[Lines starting with ``(a)'' or ``(1)''] Treated as lines with a label; they start a new paragraph instead of being joined to the previous line.
+  \item[Pages without text] Section \ref{sec:ocr}.
+\end{description}
+
+%=============================================================
+\section{Overlays and animations}\label{sec:overlay}
+%=============================================================
+
+Consecutive pages with the same page number (beamer \code{\pause}, \code{\item<2->}, \code{[<+->]}, \code{\only}, \code{\uncover}, etc.) are merged into one PowerPoint slide. The overlay pages are compared to find the changes, which become animations.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+Change & Animation \\
+\midrule
+Text (bullet lists item by item) and figures that appear in a later step & ``Appear'' on click \\
+Things that disappear midway (\texttt{\textbackslash only}) & ``Disappear'' \\
+Text that moves up or down between steps & ``Motion path'' \\
+Text shown faintly (\texttt{\textbackslash setbeamercovered\{transparent\}}) & Shown faintly with ``Transparency'', then made solid at its step \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+PowerPoint's editing view shows the last step (the finished slide). Uncheck the option to get one slide per page.
+
+%=============================================================
+\section{Equations}\label{sec:math}
+%=============================================================
+
+Equations become \textbf{pictures identical to the original}. They are not converted to PowerPoint equations.
+
+\subsection{Finding equations}
+
+\begin{description}
+  \item[From \TeX] Markers are written at the start and end of each equation during typesetting, so equations, including inline ones, are found precisely and all become pictures (the text before and after an inline equation becomes separate boxes at their original positions).
+  \item[From PDF] How math-like a line is is decided from the fonts (math fonts or not) and the characters (Greek letters, math symbols and single italic variables are math-like; Japanese text and English words of three or more letters are text-like). Vertically set equations such as matrices, fractions and large brackets, lines that are almost entirely math (display equations), and lines where small characters are stacked (small fractions such as \code{\tfrac12}) become pictures. Short formulas inside body text stay as text (with superscripts and subscripts).
+\end{description}
+
+\subsection{Editing with IguanaTeX}
+
+Equation pictures are tagged for \textbf{IguanaTeX} (a PowerPoint add-in) with the \TeX{} of the equation. Select the picture in PowerPoint and press IguanaTeX's \ui{Edit LaTeX display} to edit and re-typeset the equation.
+
+\begin{description}
+  \item[From \TeX] The source of each equation is found with Sync\TeX{} and by matching characters. Your own commands (\code{\newcommand}) are loaded from the \code{.sty} files in the tex folder.
+  \item[Equations without known \TeX{} source] (PDF only, or when the source could not be found) Read with math OCR (pix2tex). A comment saying the equation was read by pix2tex (in Japanese, 「pix2tex で読んだ式」) is added before it.
+\end{description}
+
+\begin{warn}{Recognition errors in math OCR}
+  pix2tex sometimes misreads equations (e.g. \code{a[n]} as \code{a[m]}, matrices as fractions). Check and fix them with IguanaTeX.
+\end{warn}
+
+%=============================================================
+\section{Fitting against the original PDF}\label{sec:fit}
+%=============================================================
+
+On Windows with PowerPoint, the exported \code{.pptx} is rendered by PowerPoint and compared with the character positions in the original PDF, and each text box is corrected:
+
+\begin{itemize}
+  \item Box position (left of the first line and its baseline)
+  \item Letter spacing (per paragraph, to make up for differences in font widths in PowerPoint)
+  \item Line spacing and space before paragraphs (line spacing as a multiple, because PowerPoint rounds fixed line spacing to 1 pt)
+  \item Line breaks (paragraphs whose wrap positions or number of lines differ from the original get line breaks at the original line ends)
+  \item Font size too, on pages read by OCR
+\end{itemize}
+
+It renders and corrects five times, and reports the remaining differences (slides with boxes whose number of lines or line breaks differ from the original) in the bottom pane. Equation pictures, figures and the background stay where they are. Fitting adds about a minute for the tutorial (28 slides).
+
+During fitting, RefactoredSlide uses PowerPoint (the same PowerPoint for all five passes). A PowerPoint that was already open is not closed (PowerPoint is quit only if the app started it).
+
+%=============================================================
+\section{OCR of PDFs without text}\label{sec:ocr}
+%=============================================================
+
+When text cannot be extracted from a page, such as scanned material or PDFs exported with text converted to shapes (Keynote, Illustrator ``create outlines'', etc.), the page is read with OCR and turned into editable text, and the recognized characters are removed from the background picture (filled with the surrounding color).
+
+\begin{itemize}
+  \item Language: Japanese (and Latin) / English (the drop-down on the right).
+  \item With the Text Detection add-on, text regions are found first and read one by one (white text on colored bars etc. can also be read).
+  \item The font is unknown, so the default font is used; the font size is taken from the height of the text region (fitting adjusts it).
+  \item Low-confidence words and line-start markers stay as pictures. Fix recognition errors in PowerPoint. Equations are not recognized.
+\end{itemize}
+
+%=============================================================
+\section{Speaker notes (narration)}\label{sec:notes}
+%=============================================================
+
+If the tex (or its PDF) has narration written with \code{s2vnarration.sty} (shared with VoicedSlide and AnimatedSlide), the narration goes into the \textbf{speaker notes}. The notes are written so that the PowerPoint input of VoicedSlide and AnimatedSlide can read them back (\code{@} lines → Japanese → \code{@en} → English). Poppler's \code{pdfdetach} is used to extract the narration from a PDF (without it, the \code{.s2v} file next to the PDF is read).
+
+%=============================================================
+\section{Available features}\label{sec:features}
+%=============================================================
+
+\begin{center}
+  \includegraphics[width=0.85\linewidth]{features-en.png}
+\end{center}
+
+Press \ui{Available features} to see a list of features available on this PC, and what is needed (and how to install it) for the others. Available rows have a light cool color (✓), unavailable rows a light warm color (×). ``Found'' shows the location or version of the program that was found.
+
+\ui{Try OCR now} actually runs OCR and text-region detection on a small picture (a few tens of seconds the first time). In the standalone app, the Text Detection add-on may not work even when installed, so check it with this button.
+
+The same table is available as a MATLAB command (Appendix \ref{app:cli}).
+
+%=============================================================
+\appendix
+%=============================================================
+
+\section{Converting without the window}\label{app:cli}
+
+\begin{Verbatim}
+rcsSetup                                          % set the path (the app calls it too)
+r = rcs.convert("lecture.tex");                   % lecture.pptx next to the tex
+r = rcs.convert("slides.pdf", Out="x.pptx");      % choose the output
+r = rcs.convert("lecture.tex", Overlays=false);   % one slide per page, no merging
+r = rcs.convert("lecture.tex", Fit=false);        % no fitting with PowerPoint
+r = rcs.convert("scan.pdf", OcrModel="english");  % read pages without text in English
+                                                  %   (Ocr=false: do not read)
+r = rcs.convert("slides.pdf", MathOcr=false);     % no math OCR
+r = rcs.convert("lecture.tex", Progress=@disp);   % show progress
+r = rcs.convert("lecture.tex", ...                % overall fraction and current step
+        Bar=@(f, m) fprintf("%3.0f%% %s\n", 100 * f, m));
+T = rcs.features()                                % features available on this PC
+T = rcs.features(Try=true)                        % actually try OCR
+\end{Verbatim}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Argument & Default & Meaning \\
+\midrule
+\texttt{Out} & \texttt{.pptx} with the same name as the input & Output file \\
+\texttt{Overlays} & \texttt{true} & Merge overlay pages into one slide with animations \\
+\texttt{Fit} & \texttt{true} if PowerPoint is available & Fit against the original PDF \\
+\texttt{Ocr} & \texttt{true} if Computer Vision Toolbox is available & Read pages without text with OCR \\
+\texttt{OcrModel} & \texttt{"japanese"} & OCR language (\texttt{"japanese"} / \texttt{"english"}) \\
+\texttt{MathOcr} & \texttt{true} once set up & Read equations without known \TeX{} source with pix2tex \\
+\texttt{Dpi} / \texttt{FigDpi} & 200 / 300 & Resolution of the background / of figure and equation pictures \\
+\texttt{Progress} & none & Function \texttt{fn(message)} that receives messages (the bottom pane) \\
+\texttt{Bar} & none & Function \texttt{fn(fraction, message)} for the progress bar; fraction is 0 to 1 (NaN while typesetting) \\
+\texttt{Cancel} & none & Function \texttt{fn()} that returns whether to cancel; if true, \texttt{rcs:cancelled} is raised at the next break \\
+\texttt{Keep} & \texttt{false} & Keep the working folder (for checking) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The return value \code{r} has \code{out} (the \code{.pptx} written), \code{pages} (counts of text, figures and steps per slide), \code{msgs} (messages), \code{notes} (number of slides with notes) and \code{fit} (fitting results).
+
+The table from \code{rcs.features} has four columns: \code{Feature}, \code{Ok} (available or not), \code{Needs} (requirements / how to install) and \code{Detail} (what was found).
+
+\section{Limitations}\label{app:limits}
+
+\begin{itemize}
+  \item Fonts are replaced with PowerPoint fonts, so without fitting the line breaks may shift slightly. Even with fitting, the position of each character within a line (glyph shapes and widths) is not identical to the original.
+  \item Paragraphs where fitting inserted line breaks do not rewrap when you edit the text in PowerPoint. Fitting is only available on Windows with PowerPoint.
+  \item With a PDF alone, formulas inside body text stay as text. Tables are not recognized.
+  \item When converting from \TeX, a line with an inline equation is split into separate boxes before and after the equation (editing the text in PowerPoint does not flow across them). Equations that span lines stay as text.
+  \item IguanaTeX tags are added only to equations whose source was found reliably (with math OCR, equations without known source are tagged too, but with recognition errors).
+  \item The 3D look of beamer item balls becomes PowerPoint's ``●'' (same color).
+  \item Only vertical movement of text between steps is detected. With a PDF alone, shapes that change between steps are shown by overlaying pictures of the changed areas.
+  \item OCR reads only pages without text (text inside images on pages that have text is not read).
+  \item Creating PowerPoint charts from MATLAB \code{.fig} files is planned.
+\end{itemize}
+
+\section{Troubleshooting}\label{app:trouble}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Symptom & What to check \\
+\midrule
+\ui{▶ Export to PowerPoint} says the Python packages are not installed & Press \ui{Set up Python}. If there is no Python 3.10 or later, install it from python.org \\
+Typesetting stops after choosing \TeX & Whether \texttt{latexmk} is available (``Convert from TeX (beamer)'' in \ui{Available features}). Check the typesetting log in the bottom pane. A tex with narration (\texttt{s2vnarration.sty}) needs Lua\LaTeX \\
+The fitting checkbox is grayed out & A PC without PowerPoint (including non-Windows). The slides are exported without fitting \\
+After fitting: ``boxes whose number of lines still differs from the original'' & Look at the reported slides in PowerPoint and fix the line breaks by hand \\
+The OCR checkbox is grayed out & Computer Vision Toolbox is missing. Install it with the Add-On Explorer \\
+OCR misses text or text regions are off & Check with \ui{Try OCR now} in \ui{Available features} whether text-region detection works. Check that the OCR language matches the document \\
+The math OCR checkbox is grayed out & Press \ui{Set up math OCR} (needs Python 3.10 to 3.12) \\
+An equation picture has the wrong \TeX & Fix it with IguanaTeX's \ui{Edit LaTeX display} (pix2tex recognition error) \\
+Text in a block is joined with the caption of a figure beside it & Whether Image Processing Toolbox is available (``Separate text by colored panels'' in \ui{Available features}) \\
+The window became English (Japanese) & Choose again with the language menu at the top right (shared with VoicedSlide and AnimatedSlide) \\
+``\textbackslash'' looks like ``¥'' in PowerPoint & This is how PowerPoint on Japanese Windows shows it (with any font). The file still contains ``\textbackslash'', and copying gives ``\textbackslash'' \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Privacy and licenses}\label{app:license}
+
+\begin{itemize}
+  \item All conversion runs on this PC. Math OCR (pix2tex) also runs on this PC and never sends equation pictures elsewhere. The internet is used only when installing packages with \ui{Set up Python} and \ui{Set up math OCR}.
+  \item The code is MIT licensed (\code{LICENSE}). The lab logo (\code{resources/logomsiplab.png}) is not covered by the MIT license.
+  \item Python packages used: python-pptx (MIT), pdfplumber (MIT; includes pdfminer.six (MIT) and pypdfium2 (Apache-2.0 / BSD-3)), pypdf (BSD-3); for math OCR, pix2tex (MIT), PyTorch (BSD-3) and others. None are bundled; they are installed with the setup buttons.
+\end{itemize}
+
+\end{document}

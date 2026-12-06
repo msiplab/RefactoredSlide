@@ -1,0 +1,474 @@
+%%
+%% Introduction to RefactoredSlide --- English version of refactoredslide-tutorial.tex (beamer)
+%%
+%% 組版       latexmk refactoredslide-tutorial-en.tex
+%% 変換する   makeTutorial(Lang="en")
+%% 動画       makeTutorialVideo(Lang="en")
+%%
+%% 日本語版 (refactoredslide-tutorial.tex) と同じ頁・同じ演出。日本語版を直したら合わせる。
+%% セリフは \narration[en]{…} (英語のセリフ)。画面の写真は英語の画面 (app-en.png・features-en.png)。
+%%
+\documentclass[11pt]{beamer}
+\usepackage{refactoredslidetutorial}
+\renewcommand{\contentsframename}{Contents}
+
+\title[Introduction to RefactoredSlide]{Introduction to RefactoredSlide}
+\subtitle{Turning PDFs and beamer TeX into slides you can edit in PowerPoint}
+\author[Shogo Muramatsu]{Shogo Muramatsu}
+\institute[Niigata University]{Electrical and Information Engineering Program, Faculty of Engineering, Niigata University\\Anime and Visual Media Resources Sciences Program,\\Graduate School of Integrated Arts and Sciences, Niigata University}
+\date[November 2026]{November 2026\\[1mm]{\footnotesize App version: 0.17.0 (2026-12-06)}}
+
+\begin{document}
+
+%=============================================================
+\begin{frame}
+  \narration[en]{Welcome to Introduction to RefactoredSlide.
+    This app turns slides made as a PDF or with beamer TeX into [*slides you can edit] in PowerPoint.
+    This tutorial was written in TeX with the same look as our lab's slide template.
+    The PowerPoint file converted from this very tutorial is distributed with it.}
+  \aslchar{msip}
+  \aslexpr{proud}
+  \aslsay{I'm MSIP. Call me Mippy! Today we'll turn TeX slides into PowerPoint!}
+  \aslcue{mark:1 act=spin expr=mischievous}
+  \titlepage
+\end{frame}
+
+%=============================================================
+\section{Introduction}
+%=============================================================
+\contentsframe[{\narration[en]{Here is today's outline.
+  First, the [*Introduction]: what the app does and what you need.
+  Then [*How to use it], and [*What gets converted], using this tutorial itself as the example.
+  Finally, [*Converting from PDF].}
+  \aslchar{msip}
+  \aslexpr{neutral}
+  \aslcue{mark:1 act=nod}}]
+
+%=============================================================
+\begin{frame}{What is RefactoredSlide?}
+  \narration[en]{The input is [*beamer TeX] or a [*PDF].
+    RefactoredSlide rebuilds the structure, that is titles, bullets, figures and background, from the flat PDF,
+    and writes a [*PowerPoint file].
+    The text becomes text you can edit directly in PowerPoint.}
+  \aslcue{mark:1 expr=thinking act=point}
+  \aslcue{mark:3 expr=happy act=point}
+  \centering
+  \begin{tikzpicture}[font=\footnotesize,>=Stealth,
+      box/.style={draw=msipmain,fill=msipmainlight,rounded corners,align=center,minimum height=9mm,text width=24mm},
+      app/.style={draw=msipmain,fill=msipmain,text=white,rounded corners,align=center,minimum height=16mm,minimum width=30mm,inner xsep=3mm,font=\small\bfseries},
+      outbox/.style={draw=msipcool,fill=msipcoollight,rounded corners,align=center,minimum height=16mm,text width=24mm}]
+    \node[box] (tex) {beamer TeX\\{\scriptsize\texttt{.tex}}};
+    \node[box,below=4mm of tex] (pdf) {PDF\\{\scriptsize from any app}};
+    \node[app,right=6mm of $(tex.east)!.5!(pdf.east)$] (app) {RefactoredSlide\\{\normalfont\scriptsize MATLAB app}};
+    \node[outbox,right=6mm of app] (pptx) {PowerPoint file\\{\scriptsize\texttt{.pptx}}};
+    \draw[->,thick,msipmain] (tex) -- (app);
+    \draw[->,thick,msipmain] (pdf) -- (app);
+    \draw[->,thick,msipcool] (app) -- (pptx);
+  \end{tikzpicture}
+  \vskip3mm
+  \raggedright
+  \begin{itemize}
+    \item Titles and body become \positive{editable text}; bullets become PowerPoint bullets
+    \item Figures become movable pictures; the background is the theme's own design
+    \item Your TeX is not modified (the same TeX is typeset 3 times and read)
+  \end{itemize}
+\end{frame}
+
+%=============================================================
+\begin{frame}{When to use it}
+  \narration[en]{For example, use it in cases like these.
+    When you want [*co-authors] who don't use TeX to edit your slides.
+    When a conference or a course office asks you to submit [*in PowerPoint].
+    And when you want to [*make a small fix] just before your talk.}
+  \aslcue{mark:1 expr=thinking}
+  \aslcue{mark:3 expr=happy act=nod}
+  \begin{itemize}
+    \itemsep3mm
+    \item You want \positive{co-authors} or students who don't use TeX to edit the same slides
+    \item A conference or course office says ``please submit \positive{in PowerPoint}''
+    \item Right before a talk, you want to \positive{make a small fix} without re-typesetting
+  \end{itemize}
+  \vskip3mm
+  \begin{exampleblock}{Your TeX stays as it is}
+    Converting adds nothing to your TeX. You can always go back to the TeX.
+  \end{exampleblock}
+\end{frame}
+
+%=============================================================
+\begin{frame}{This tutorial is a sample too}
+  \narration[en]{This tutorial itself is a sample of the conversion.
+    Open the [*PowerPoint file] distributed with it and compare it with the original PDF.
+    [*Click] on the text and you can edit it directly.
+    Equations can be re-typeset with [*IguanaTeX].
+    This narration is in the [*speaker notes].}
+  \aslcue{mark:1 expr=excited act=hop}
+  \aslcue{mark:3 expr=keen act=point}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Original: TeX → PDF}
+        {\footnotesize\cmd{refactoredslide-tutorial-en.tex}\\
+        \cmd{refactoredslide-tutorial-en.pdf}}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Converted: PowerPoint file}
+        {\footnotesize\cmd{refactoredslide-tutorial-en.pptx}}\\
+        (in the same folder)
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vskip3mm
+  \begin{enumerate}
+    \item \positive{Click} on a title or body text and edit it
+    \item Select an equation picture and re-typeset it with \positive{IguanaTeX}'s [Edit LaTeX display]
+    \item View → Notes to see the narration in the \positive{speaker notes}
+  \end{enumerate}
+\end{frame}
+
+%=============================================================
+\begin{frame}{Requirements}
+  \narration[en]{Here is what you need.
+    [*MATLAB] and the shared component SlideCore. [*Python] to write the PowerPoint file.
+    [*TeX Live] when you convert from TeX.
+    With [*PowerPoint] on Windows, the layout is fitted against the original PDF.}
+  \aslcue{mark:2 expr=thinking}
+  \begin{itemize}
+    \item \positive{MATLAB} R2026b (the standalone app needs no MATLAB)
+    \item The shared component \positive{SlideCore} (bundled in the shared folder and the standalone app)
+    \item \positive{Python} 3.10 or later ([Set up Python] the first time)
+    \item \positive{TeX Live} (\cmd{latexmk}; only for TeX input)
+    \item \positive{PowerPoint} (Windows; only for fitting)
+  \end{itemize}
+  \begin{exampleblock}{Optional (add later)}
+    Image Processing Toolbox (split by colored panels) / Computer Vision Toolbox (OCR of PDFs without text) /
+    pix2tex (equation pictures to LaTeX) / IguanaTeX (re-typeset equations in PowerPoint)
+  \end{exampleblock}
+\end{frame}
+
+%=============================================================
+\begin{frame}{Installation}
+  \narration[en]{There are three ways to install it.
+    If you have MATLAB, copy the [*shared folder] or double-click the [*toolbox].
+    If you don't have MATLAB, use the installer of the [*standalone app].
+    The free MATLAB Runtime is installed with it.}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:3 expr=happy act=point}
+  \centering\footnotesize
+  \begin{tabular}{lll}
+    \toprule
+    Form & For & How to install \\
+    \midrule
+    \positive{shared folder} & people with MATLAB & copy it to your MATLAB Drive \\
+    \positive{toolbox} & people with MATLAB & double-click the \cmd{.mltbx} \\
+    \positive{standalone app} & people without MATLAB & run the installer \\
+    \bottomrule
+  \end{tabular}
+  \vskip4mm
+  \raggedright
+  \begin{itemize}
+    \item To start in MATLAB: \cmd{rcsSetup} → \cmd{RefactoredSlideApp}
+    \item Choose the window language (日本語 / English) at the top right
+  \end{itemize}
+\end{frame}
+
+%=============================================================
+\section{How to use it}
+%=============================================================
+\contentsframe[{\narration[en]{Next is [*How to use it]: the window and the basic workflow.}
+  \aslexpr{neutral}
+  \aslcue{mark:1 act=nod}}]
+
+%=============================================================
+\begin{frame}{The window}
+  \narration[en]{This is the app's window.
+    When you choose the [*Input] PDF or TeX at the top, the name of the [*Output] is set.
+    The [*Checkboxes] in the middle can usually stay as they are.
+    Then press the [*Export] button.}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:4 expr=happy act=point}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \appshot{app-en.png}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \begin{itemize}
+        \item \positive{Input}: a PDF or \cmd{.tex}
+        \item \positive{Output}: a \cmd{.pptx} with the same name
+        \item \positive{Checkboxes}: overlays, fitting, OCR, equation OCR
+        \item \positive{Export}: the green button
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%=============================================================
+\begin{frame}{Basic workflow}
+  \narration[en]{The basic workflow has four steps.
+    The first time only, press [*Set up Python].
+    Choose a file and [*Export to PowerPoint]. A progress bar appears, and you can cancel.
+    Finally, [*Open in PowerPoint], check it, and edit it in PowerPoint.}
+  \aslcue{mark:1 expr=thinking}
+  \aslcue{mark:3 expr=happy act=nod}
+  \begin{enumerate}
+    \itemsep2mm
+    \item The first time only: \btn{Set up Python} (about 1 minute)
+    \item Choose a PDF or \cmd{.tex} with \btn{Choose...}
+    \item \btn{▶ Export to PowerPoint} (a progress bar; \btn{Cancel} is possible)
+    \item Check with \btn{Open in PowerPoint} and edit in PowerPoint
+  \end{enumerate}
+  \vskip3mm
+  \begin{block}{Time (for the TeX of this tutorial)}
+    Typesetting 3 times (in parallel), building the slides, fitting 5 rounds. A PDF without fitting takes about 30 seconds.
+  \end{block}
+\end{frame}
+
+%=============================================================
+\begin{frame}{Checking the available features}
+  \narration[en]{The Available features button lists the features of this PC.
+    Green rows are [*usable].
+    For the others, it shows what is [*missing] and how to install it.}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:2 expr=thinking}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \appshot{features-en.png}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \begin{itemize}
+        \item \positive{usable}: green rows
+        \item \positive{missing}: what to install
+        \item \btn{Try OCR now}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%=============================================================
+\section{What gets converted}
+%=============================================================
+\contentsframe[{\narration[en]{From here, we look at [*What gets converted], using the pages of this tutorial.
+    Compare them with the same pages of the PowerPoint file.}
+  \aslexpr{keen}
+  \aslcue{mark:1 act=point}}]
+
+%=============================================================
+\begin{frame}{Text and bullets}
+  \narration[en]{The text on this page becomes [*editable text] in PowerPoint.
+    Font, size, color and bold are copied too.
+    Bullets become PowerPoint [*bullets], and nested items become a [*lower level].
+    Numbered lists keep counting.}
+  \aslcue{mark:1 expr=happy act=point}
+  \aslcue{mark:3 act=point}
+  \begin{itemize}
+    \item Titles and body become \positive{editable text} (font, size, color, \textbf{bold})
+    \item Items become PowerPoint \positive{bullets}
+    \begin{itemize}
+      \item Nested items become a \positive{lower level}
+      \item The bullet color is beamer's item color
+    \end{itemize}
+    \item Numbered lists keep counting
+  \end{itemize}
+  \begin{enumerate}
+    \item The first
+    \item The second
+  \end{enumerate}
+\end{frame}
+
+%=============================================================
+\begin{frame}{Overlays become animations}
+  \narration<1>[en]{In beamer, pages that appear step by step with [*overlays] are split into several pages in the PDF.}
+  \narration<2>[en]{RefactoredSlide merges the pages with the same page number into [*one slide].}
+  \narration<3>[en]{And the items that appear later become PowerPoint animations that [*appear on click].}
+  \aslcue<1>{mark:1 expr=thinking}
+  \begin{itemize}
+    \item<1-> beamer \positive{overlays} (\cmd{\textbackslash pause}, \cmd{\textbackslash item<2->}, \ldots)
+    \item<2-> Pages with the same page number become \positive{one slide}
+    \item<3-> Things shown later \positive{appear on click}; things that vanish ``disappear''
+  \end{itemize}
+  \vskip4mm
+  \uncover<3->{%
+  \begin{exampleblock}{This page}
+    3 pages in the PDF, 1 slide in PowerPoint (2 clicks).
+  \end{exampleblock}}
+\end{frame}
+
+%=============================================================
+\begin{frame}{Equations}
+  \narration[en]{When converting from TeX, equations become [*pictures exactly as typeset].
+    Each picture carries the TeX of the equation as an [*IguanaTeX] tag, so you can edit and re-typeset it in PowerPoint.
+    The same goes for equations in a sentence.}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:2 expr=keen act=point}
+  The 2-D discrete Fourier transform:
+  \[
+    X[k_1,k_2]=\sum_{n_1=0}^{N_1-1}\sum_{n_2=0}^{N_2-1} x[n_1,n_2]\,
+      e^{-j2\pi\left(\frac{k_1n_1}{N_1}+\frac{k_2n_2}{N_2}\right)}
+  \]
+  \begin{itemize}
+    \item Equations become \positive{pictures exactly as typeset} (also $\mathbf{y}=\mathbf{D}\mathbf{x}$ in a sentence)
+    \item With an \positive{IguanaTeX} tag (the TeX of the equation): select it, then [Edit LaTeX display]
+    \item Your own commands (\cmd{\textbackslash newcommand}) are read from the \cmd{.sty} files in the tex folder
+  \end{itemize}
+\end{frame}
+
+%=============================================================
+\begin{frame}{Figures, tables and blocks}
+  \narration[en]{tikz figures and images become [*movable pictures].
+    Tables are placed at their [*original positions], so columns and rows stay aligned.
+    Block boxes become pictures under the text, keeping their look.}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:2 act=point}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[font=\scriptsize,>=Stealth,
+          b/.style={draw=msipmain,fill=msipmainlight,rounded corners,minimum width=14mm,minimum height=7mm}]
+        \node[b] (x) {$x[n]$};
+        \node[b,right=5mm of x] (h) {$H(z)$};
+        \node[b,right=5mm of h] (y) {$y[n]$};
+        \draw[->,thick] (x) -- (h);
+        \draw[->,thick] (h) -- (y);
+      \end{tikzpicture}\\[1mm]
+      {\scriptsize Figures become \positive{movable pictures}}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering\scriptsize
+      \begin{tabular}{lcc}
+        \toprule
+        Method & PSNR [dB] & Time [s] \\
+        \midrule
+        Proposed & 32.4 & 1.2 \\
+        Conventional & 30.1 & 0.8 \\
+        \bottomrule
+      \end{tabular}\\[1mm]
+      Tables at their \positive{original positions} (columns and rows stay aligned)
+    \end{column}
+  \end{columns}
+  \vskip3mm
+  \begin{alertblock}{Blocks}
+    Boxes (\cmd{block}, \cmd{exampleblock}, \cmd{alertblock}) become pictures under the text. The text inside stays editable.
+  \end{alertblock}
+\end{frame}
+
+%=============================================================
+\begin{frame}{Our lab's template}
+  \narration[en]{Our lab's slide template is typeset with [*upLaTeX].
+    RefactoredSlide typesets with the settings of the [*latexmkrc] in the TeX folder, so it converts as it is.
+    Text placed outside the body, like the [*reference] at the bottom left, also becomes text.}
+  \aslcue{mark:1 expr=thinking}
+  \aslcue{mark:3 act=point}
+  \begin{itemize}
+    \item The template (MsipLabSlideTemplate) uses \positive{upLaTeX} + dvipdfmx
+    \item Typeset with the \positive{latexmkrc} in the tex folder (LuaLaTeX, pdfLaTeX, XeLaTeX too)
+    \item The reference box (\cmd{reference} environment, textpos) becomes text too
+    \item Use LuaLaTeX when you write narration (\cmd{s2vnarration.sty})
+  \end{itemize}
+  \begin{reference}{80mm}{4mm}{84mm}
+    Reference: our lab's slide template MsipLabSlideTemplate (Overleaf)
+  \end{reference}
+\end{frame}
+
+%=============================================================
+\begin{frame}{Speaker notes and narration}
+  \narration[en]{Narration written in the TeX goes into the [*speaker notes].
+    The notes are written so that VoicedSlide and AnimatedSlide can read them back.
+    So slides you edited in PowerPoint can become [*a video as they are], or a live presentation.
+    The PowerPoint file of this tutorial contains this narration too.}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:2 expr=excited act=wiggle}
+  \centering
+  \begin{tikzpicture}[font=\small,>=Stealth,
+      box/.style={draw=msipmain,fill=msipmainlight,rounded corners,align=center,minimum height=10mm,text width=28mm},
+      app/.style={draw=msipcool,fill=msipcoollight,rounded corners,align=center,minimum height=10mm,text width=28mm}]
+    \node[box] (tex) {TeX + narration\\{\scriptsize\cmd{\textbackslash narration}}};
+    \node[box,right=10mm of tex] (pptx) {PowerPoint\\{\scriptsize speaker notes}};
+    \node[app,right=10mm of pptx,yshift=7mm] (vs) {VoicedSlide\\{\scriptsize video}};
+    \node[app,right=10mm of pptx,yshift=-7mm] (as) {AnimatedSlide\\{\scriptsize live talk}};
+    \draw[->,thick,msipmain] (tex) -- node[above,font=\scriptsize]{convert} (pptx);
+    \draw[->,thick,msipcool] (pptx) -- (vs);
+    \draw[->,thick,msipcool] (pptx) -- (as);
+  \end{tikzpicture}
+  \vskip3mm
+  \raggedright
+  \begin{itemize}
+    \item Order in the notes: \cmd{@} lines → Japanese → \cmd{@en} → English
+    \item After editing in PowerPoint, make it \positive{a video as they are} or a live talk
+  \end{itemize}
+\end{frame}
+
+%=============================================================
+\section{Converting from PDF}
+%=============================================================
+\contentsframe[{\narration[en]{Finally, [*Converting from PDF], when there is no TeX.}
+  \aslexpr{neutral}
+  \aslcue{mark:1 act=nod}}]
+
+%=============================================================
+\begin{frame}{Converting from PDF}
+  \narration[en]{With a PDF only, a picture of the page with the text removed becomes the [*background], and the text is placed on it.
+    Marks at the start of lines are found and turned into [*bullets].
+    PDFs without text, such as scanned documents, are read with [*OCR].}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:3 expr=thinking act=point}
+  \begin{itemize}
+    \item \positive{Background}: the page with the text removed (shapes and images stay)
+    \item Marks at the start of lines (• ▶ 1. (1) beamer balls) become \positive{bullets}
+    \item Stacked equations (matrices, fractions) become pictures; in-line equations stay text
+    \item PDFs without text: \positive{OCR} (Computer Vision Toolbox)
+  \end{itemize}
+  \begin{alertblock}{Recognition errors}
+    OCR and equation OCR (pix2tex) make mistakes. Check and fix them in PowerPoint.
+  \end{alertblock}
+\end{frame}
+
+%=============================================================
+\begin{frame}{Fitting against the original PDF}
+  \narration[en]{With PowerPoint on Windows, the exported file is drawn by PowerPoint
+    and compared with the [*original PDF].
+    The positions of the text boxes, the letter spacing, the line spacing and the line breaks are fixed, drawing [*5 rounds].
+    Any remaining offsets are reported in the bottom pane.}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:2 expr=keen}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \small
+      \begin{enumerate}
+        \item Draw it with PowerPoint
+        \item Compare with the text positions in the \positive{original PDF}
+        \item Fix box positions, letter and line spacing, line breaks
+        \item Repeat \positive{5 rounds}
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{block}{Not moved}
+        Equation pictures, figures and the background stay in place
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%=============================================================
+\section{Summary}
+%=============================================================
+\begin{frame}{Summary}
+  \narration[en]{To sum up.
+    RefactoredSlide turns PDF and TeX slides into [*editable PowerPoint].
+    Small offsets remain, for example from different font widths. Finish them in PowerPoint.
+    For details, see the [*User Manual]. Thank you.}
+  \aslcue{mark:1 expr=happy act=cheer}
+  \aslcue{mark:2 expr=shy act=wave}
+  \begin{itemize}
+    \itemsep2mm
+    \item PDF and beamer TeX → \positive{editable PowerPoint}
+    \item Text, bullets, overlays, equations (IguanaTeX), tables, narration in the notes
+    \item Finish small offsets (from font widths, etc.) in PowerPoint
+  \end{itemize}
+  \vskip3mm
+  \begin{exampleblock}{More details}
+    \positive{User Manual} (\cmd{MANUAL-en.md} and the PDF), Japanese version (\cmd{MANUAL.md})
+  \end{exampleblock}
+\end{frame}
+
+\end{document}

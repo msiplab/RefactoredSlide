@@ -1,0 +1,474 @@
+%%
+%% RefactoredSlide 入門 --- 初心者向けの説明 (beamer)
+%%
+%% 組版       latexmk refactoredslide-tutorial.tex   (LuaLaTeX。latexmkrc が SlideCore・AnimatedSlide の latex/ を探す)
+%% 変換する   makeTutorial            (この tex を RefactoredSlide で refactoredslide-tutorial.pptx に。アプリの［▶ PowerPoint に書き出す］と同じ)
+%% 動画       makeTutorialVideo       (AnimatedSlide で読み上げて録画。Linux 側が作る)
+%%
+%% 見た目は研究室のスライドのテンプレート (MsipLabSlideTemplate) と同じ。この資料そのものが変換の見本で、
+%% 箇条書き・番号・段階 (\item<2->)・数式・表・tikz の図・ブロック・参考文献の欄 (textpos) を一通り使う。
+%% セリフは \narration{…}、ミッピーの演出は \aslchar / \aslexpr / \aslsay / \aslcue。[*語] はスライドのその語を指す。
+%% 変換すると、セリフと @ 行は PowerPoint の発表者ノートに入る。
+%%
+\documentclass[11pt]{beamer}
+\usepackage{refactoredslidetutorial}
+
+\title[RefactoredSlide 入門]{RefactoredSlide 入門}
+\subtitle{PDF と beamer の TeX を、PowerPoint で直せるスライドに}
+\author[村松 正吾]{村松 正吾}
+\institute[新潟大学]{新潟大学 工学部 工学科 電子情報通信プログラム\\新潟大学大学院 総合学術研究科 アニメ・映像資源科学プログラム}
+\date[2026年11月]{2026年11月\\[1mm]{\footnotesize 対応するアプリのバージョン：0.17.0（2026-12-06）}}
+
+\begin{document}
+
+%=============================================================
+\begin{frame}
+  \narration{RefactoredSlide 入門へようこそ。
+    このアプリは、PDF や beamer の TeX で作ったスライドを、[*PowerPoint で直せるスライド]にします。
+    この資料は、研究室のスライドのテンプレートと同じ見た目で、TeX で書きました。
+    この資料そのものを PowerPoint にしたファイルも、一緒に配っています。}
+  \aslchar{msip}
+  \aslexpr{proud}
+  \aslsay{ぼくはエムシップ。ミッピーって呼んでね。今日は、TeX のスライドを PowerPoint にする話だよ！}
+  \aslcue{mark:1 act=spin expr=mischievous}
+  \titlepage
+\end{frame}
+
+%=============================================================
+\section{はじめに}
+%=============================================================
+\contentsframe[{\narration{今日の内容です。
+  まず[*はじめに]、このアプリでできることと、必要なものを紹介します。
+  つぎに[*使いかた]、そして[*変換されるもの]を、この資料そのものを例に見ていきます。
+  最後に[*PDF から変換する]ときの話をします。}
+  \aslchar{msip}
+  \aslexpr{neutral}
+  \aslcue{mark:1 act=nod}}]
+
+%=============================================================
+\begin{frame}{RefactoredSlide とは}
+  \narration{入力は、[*beamer の TeX]か、[*PDF]です。
+    RefactoredSlide は、平らな PDF から、題・箇条書き・図・背景という構造を組み立て直して、
+    [*PowerPoint のファイル]を作ります。
+    文字は、PowerPoint でそのまま直せる文字になります。}
+  \aslcue{mark:1 expr=thinking act=point}
+  \aslcue{mark:3 expr=happy act=point}
+  \centering
+  \begin{tikzpicture}[font=\footnotesize,>=Stealth,
+      box/.style={draw=msipmain,fill=msipmainlight,rounded corners,align=center,minimum height=9mm,text width=24mm},
+      app/.style={draw=msipmain,fill=msipmain,text=white,rounded corners,align=center,minimum height=16mm,minimum width=30mm,inner xsep=3mm,font=\small\bfseries},
+      outbox/.style={draw=msipcool,fill=msipcoollight,rounded corners,align=center,minimum height=16mm,text width=24mm}]
+    \node[box] (tex) {beamer の TeX\\{\scriptsize\texttt{.tex}}};
+    \node[box,below=4mm of tex] (pdf) {PDF\\{\scriptsize どのアプリで作っても}};
+    \node[app,right=6mm of $(tex.east)!.5!(pdf.east)$] (app) {RefactoredSlide\\{\normalfont\scriptsize MATLAB アプリ}};
+    \node[outbox,right=6mm of app] (pptx) {PowerPoint のファイル\\{\scriptsize\texttt{.pptx}}};
+    \draw[->,thick,msipmain] (tex) -- (app);
+    \draw[->,thick,msipmain] (pdf) -- (app);
+    \draw[->,thick,msipcool] (app) -- (pptx);
+  \end{tikzpicture}
+  \vskip3mm
+  \raggedright
+  \begin{itemize}
+    \item 題・本文は\positive{編集できる文字}、箇条書きは PowerPoint の箇条書き
+    \item 図は動かせる画像、背景は元のテーマのデザインそのもの
+    \item 元の TeX は書き換えない（同じ TeX を 3 回組版して読み取る）
+  \end{itemize}
+\end{frame}
+
+%=============================================================
+\begin{frame}{どんなときに使うか}
+  \narration{たとえば、こんなときに使います。
+    TeX を使わない[*共同研究者]に、スライドを直してもらいたいとき。
+    学会や授業の事務から、[*PowerPoint で]出してくださいと言われたとき。
+    そして、発表の直前に、[*少しだけ直したい]ときです。}
+  \aslcue{mark:1 expr=thinking}
+  \aslcue{mark:3 expr=happy act=nod}
+  \begin{itemize}
+    \itemsep3mm
+    \item TeX を使わない\positive{共同研究者}・学生と、同じスライドを直したい
+    \item 学会・授業の事務から「\positive{PowerPoint で}提出を」と言われた
+    \item 発表の直前に、TeX を組み直さずに\positive{少しだけ直したい}
+  \end{itemize}
+  \vskip3mm
+  \begin{exampleblock}{TeX はそのまま}
+    変換しても、元の TeX には何も書き足しません。直したくなったら、いつでも TeX に戻れます。
+  \end{exampleblock}
+\end{frame}
+
+%=============================================================
+\begin{frame}{この資料も見本です}
+  \narration{この資料そのものが、変換の見本です。
+    一緒に配っている[*PowerPoint のファイル]を開いて、元の PDF と見比べてください。
+    文字を[*クリック]すると、そのまま直せます。
+    数式は、[*IguanaTeX]で組み直せます。
+    この読み上げのセリフは、[*発表者ノート]に入っています。}
+  \aslcue{mark:1 expr=excited act=hop}
+  \aslcue{mark:3 expr=keen act=point}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{元：TeX → PDF}
+        {\footnotesize\cmd{refactoredslide-tutorial.tex}\\
+        \cmd{refactoredslide-tutorial.pdf}}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{変換：PowerPoint のファイル}
+        {\footnotesize\cmd{refactoredslide-tutorial.pptx}}\\
+        （同じフォルダに配っています）
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vskip3mm
+  \begin{enumerate}
+    \item 題・本文の文字を\positive{クリック}して直してみる
+    \item 数式の絵を選び、\positive{IguanaTeX} の［Edit LaTeX display］で組み直す
+    \item 表示 → ノートで、\positive{発表者ノート}のセリフを見る
+  \end{enumerate}
+\end{frame}
+
+%=============================================================
+\begin{frame}{必要なもの}
+  \narration{必要なものです。
+    [*MATLAB]と、共通の部品の SlideCore。PowerPoint のファイルを書く[*Python]。
+    TeX から変換するときは[*TeX Live]が要ります。
+    Windows で[*PowerPoint]があれば、元の PDF と照合して配置を直します。}
+  \aslcue{mark:2 expr=thinking}
+  \begin{itemize}
+    \item \positive{MATLAB} R2026b（単独アプリなら MATLAB は要りません）
+    \item 共通の部品 \positive{SlideCore}（共有のフォルダ・単独アプリには同梱）
+    \item \positive{Python} 3.10 以上（初めてのときに［Python の準備］）
+    \item \positive{TeX Live}（\cmd{latexmk}。TeX から変換するときだけ）
+    \item \positive{PowerPoint}（Windows。照合するときだけ）
+  \end{itemize}
+  \begin{exampleblock}{任意（後から足せます）}
+    Image Processing Toolbox（色の枠で分ける）／Computer Vision Toolbox（文字の無い PDF の OCR）／
+    pix2tex（数式の絵を LaTeX に）／IguanaTeX（PowerPoint で数式を組み直す）
+  \end{exampleblock}
+\end{frame}
+
+%=============================================================
+\begin{frame}{入れ方}
+  \narration{入れ方は三通りです。
+    MATLAB を持っている人は、[*共有フォルダ]をコピーするか、[*ツールボックス]をダブルクリックします。
+    MATLAB を持っていない人は、[*単独アプリ]のインストーラーを使います。
+    無料の MATLAB Runtime も一緒に入ります。}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:3 expr=happy act=point}
+  \centering\footnotesize
+  \begin{tabular}{lll}
+    \toprule
+    形 & 向いている人 & 入れ方 \\
+    \midrule
+    \positive{共有フォルダ} & MATLAB を持っている & 自分の MATLAB Drive にコピー \\
+    \positive{ツールボックス} & MATLAB を持っている & \cmd{.mltbx} をダブルクリック \\
+    \positive{単独アプリ} & MATLAB を持っていない & インストーラー \\
+    \bottomrule
+  \end{tabular}
+  \vskip4mm
+  \raggedright
+  \begin{itemize}
+    \item MATLAB で始めるとき：\cmd{rcsSetup} → \cmd{RefactoredSlideApp}
+    \item 画面の言語は右上の欄で 日本語 / English を選ぶ
+  \end{itemize}
+\end{frame}
+
+%=============================================================
+\section{使いかた}
+%=============================================================
+\contentsframe[{\narration{つぎは[*使いかた]です。画面と、基本の流れを見ます。}
+  \aslexpr{neutral}
+  \aslcue{mark:1 act=nod}}]
+
+%=============================================================
+\begin{frame}{画面}
+  \narration{これがアプリの画面です。
+    上で[*入力]の PDF か TeX を選ぶと、[*出力]の名前が決まります。
+    真ん中の[*チェック]は、ふつうは既定のままで構いません。
+    そして[*書き出す]のボタンを押します。}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:4 expr=happy act=point}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \appshot{app.png}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \begin{itemize}
+        \item \positive{入力}：PDF か \cmd{.tex}
+        \item \positive{出力}：同じ名前の \cmd{.pptx}
+        \item \positive{チェック}：段階・照合・OCR・数式 OCR
+        \item \positive{書き出す}：緑のボタン
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%=============================================================
+\begin{frame}{基本の流れ}
+  \narration{基本の流れは四つです。
+    初めてのときだけ、[*Python の準備]を押します。
+    ファイルを選んで、[*書き出し|書き出す]ます。進み具合の帯が出て、途中で中止もできます。
+    最後に[*PowerPoint で開き|PowerPoint で開く]、確かめて、PowerPoint で直します。}
+  \aslcue{mark:1 expr=thinking}
+  \aslcue{mark:3 expr=happy act=nod}
+  \begin{enumerate}
+    \itemsep2mm
+    \item 初めてのときだけ \btn{Python の準備}（1 分ほど）
+    \item \btn{選ぶ…} で PDF か \cmd{.tex} を選ぶ
+    \item \btn{▶ PowerPoint に書き出す}（進み具合の帯。\btn{中止} もできる）
+    \item \btn{PowerPoint で開く} で確かめ、PowerPoint で直す
+  \end{enumerate}
+  \vskip3mm
+  \begin{block}{かかる時間（この資料の TeX で）}
+    組版が 3 回（並べて）、スライドを作る、照合が 5 回。照合しない PDF なら 30 秒ほどです。
+  \end{block}
+\end{frame}
+
+%=============================================================
+\begin{frame}{使える機能を確かめる}
+  \narration{［使える機能］のボタンで、この PC で[*使える機能]の一覧が見られます。
+    使えないものは、[*何が要るか]と入れ方が出ます。}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:2 expr=thinking}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \appshot{features.png}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \begin{itemize}
+        \item 緑の行が\positive{使える機能}
+        \item \positive{何が要るか}と入れ方
+        \item \btn{OCR を実際に試す}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%=============================================================
+\section{変換されるもの}
+%=============================================================
+\contentsframe[{\narration{ここからは、[*変換されるもの]を、この資料のページを例に見ます。
+    PowerPoint のファイルの同じページと、見比べてください。}
+  \aslexpr{keen}
+  \aslcue{mark:1 act=point}}]
+
+%=============================================================
+\begin{frame}{文字と箇条書き}
+  \narration{このページの文字は、PowerPoint では[*編集できる文字]になります。
+    字体・大きさ・色・太字も写します。
+    箇条書きは PowerPoint の[*箇条書き]に、入れ子は[*下の段]になります。
+    番号の付いたリストは、番号を続けて数えます。}
+  \aslcue{mark:1 expr=happy act=point}
+  \aslcue{mark:3 act=point}
+  \begin{itemize}
+    \item 題・本文は\positive{編集できる文字}（字体・大きさ・色・\textbf{太字}）
+    \item 項目は PowerPoint の\positive{箇条書き}
+    \begin{itemize}
+      \item 入れ子は\positive{下の段}
+      \item 印の色は beamer の項目の色
+    \end{itemize}
+    \item 番号のリストも続けて数える
+  \end{itemize}
+  \begin{enumerate}
+    \item 一つ目
+    \item 二つ目
+  \end{enumerate}
+\end{frame}
+
+%=============================================================
+\begin{frame}{段階はアニメーションに}
+  \narration<1>{beamer の段階、つまり[*オーバーレイ]で少しずつ出すページは、PDF では何ページにも分かれます。}
+  \narration<2>{RefactoredSlide は、ページ番号が同じページを[*1 枚]にまとめます。}
+  \narration<3>{そして、後から出る項目を、PowerPoint の[*クリックで表示]するアニメーションにします。}
+  \aslcue<1>{mark:1 expr=thinking}
+  \begin{itemize}
+    \item<1-> beamer の\positive{オーバーレイ}（\cmd{\textbackslash pause}・\cmd{\textbackslash item<2->} など）
+    \item<2-> ページ番号が同じページを\positive{1 枚}にまとめる
+    \item<3-> 後から出るものは\positive{クリックで表示}、消えるものは「非表示」
+  \end{itemize}
+  \vskip4mm
+  \uncover<3->{%
+  \begin{exampleblock}{このページ}
+    PDF では 3 ページ、PowerPoint では 1 枚（クリック 2 回）です。
+  \end{exampleblock}}
+\end{frame}
+
+%=============================================================
+\begin{frame}{数式}
+  \narration{TeX から変換すると、数式は[*元のとおりの絵]になります。
+    絵には[*IguanaTeX]の印として、式の TeX が付いているので、PowerPoint で式を直して組み直せます。
+    文の中の数式も同じです。}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:2 expr=keen act=point}
+  2 次元の離散フーリエ変換：
+  \[
+    X[k_1,k_2]=\sum_{n_1=0}^{N_1-1}\sum_{n_2=0}^{N_2-1} x[n_1,n_2]\,
+      e^{-j2\pi\left(\frac{k_1n_1}{N_1}+\frac{k_2n_2}{N_2}\right)}
+  \]
+  \begin{itemize}
+    \item 数式は\positive{元のとおりの絵}（文の中の $\mathbf{y}=\mathbf{D}\mathbf{x}$ も）
+    \item \positive{IguanaTeX} の印（式の TeX）付き：選んで［Edit LaTeX display］
+    \item 自分の命令（\cmd{\textbackslash newcommand}）は tex のフォルダの \cmd{.sty} から読む
+  \end{itemize}
+\end{frame}
+
+%=============================================================
+\begin{frame}{図・表・ブロック}
+  \narration{tikz の図や画像は、[*動かせる画像]になります。
+    表は、列と行がずれないように[*元の位置]に置きます。
+    ブロックの箱は、文字の下の絵にして見た目を保ちます。}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:2 act=point}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[font=\scriptsize,>=Stealth,
+          b/.style={draw=msipmain,fill=msipmainlight,rounded corners,minimum width=14mm,minimum height=7mm}]
+        \node[b] (x) {$x[n]$};
+        \node[b,right=5mm of x] (h) {$H(z)$};
+        \node[b,right=5mm of h] (y) {$y[n]$};
+        \draw[->,thick] (x) -- (h);
+        \draw[->,thick] (h) -- (y);
+      \end{tikzpicture}\\[1mm]
+      {\scriptsize 図は\positive{動かせる画像}}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering\scriptsize
+      \begin{tabular}{lcc}
+        \toprule
+        方法 & PSNR [dB] & 時間 [s] \\
+        \midrule
+        提案法 & 32.4 & 1.2 \\
+        従来法 & 30.1 & 0.8 \\
+        \bottomrule
+      \end{tabular}\\[1mm]
+      表は\positive{元の位置}（列と行がずれない）
+    \end{column}
+  \end{columns}
+  \vskip3mm
+  \begin{alertblock}{ブロック}
+    箱（\cmd{block}・\cmd{exampleblock}・\cmd{alertblock}）は文字の下の絵。中の文字は編集できます。
+  \end{alertblock}
+\end{frame}
+
+%=============================================================
+\begin{frame}{研究室のテンプレート}
+  \narration{研究室のスライドのテンプレートは、[*upLaTeX]で組版します。
+    RefactoredSlide は、TeX のフォルダの[*latexmkrc]の設定のまま組版するので、そのまま変換できます。
+    左下の[*参考文献]の欄のように、本文の外に置いた字も、文字になります。}
+  \aslcue{mark:1 expr=thinking}
+  \aslcue{mark:3 act=point}
+  \begin{itemize}
+    \item テンプレート（MsipLabSlideTemplate）は \positive{upLaTeX} + dvipdfmx
+    \item tex のフォルダの \positive{latexmkrc} の設定で組版（LuaLaTeX・pdfLaTeX・XeLaTeX も）
+    \item 参考文献の欄（\cmd{reference} 環境・textpos）も文字に
+    \item セリフ（\cmd{s2vnarration.sty}）を書くときは LuaLaTeX
+  \end{itemize}
+  \begin{reference}{80mm}{4mm}{84mm}
+    参考文献：研究室のスライドのテンプレート MsipLabSlideTemplate（Overleaf）
+  \end{reference}
+\end{frame}
+
+%=============================================================
+\begin{frame}{発表者ノートとセリフ}
+  \narration{TeX にセリフを書いておくと、[*発表者ノート]に入ります。
+    ノートは、VoicedSlide と AnimatedSlide が読み戻せる書き方です。
+    ですから、PowerPoint で直したスライドを、[*そのまま動画]にも、ライブ発表にもできます。
+    この資料の PowerPoint のファイルにも、このセリフが入っています。}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:2 expr=excited act=wiggle}
+  \centering
+  \begin{tikzpicture}[font=\small,>=Stealth,
+      box/.style={draw=msipmain,fill=msipmainlight,rounded corners,align=center,minimum height=10mm,text width=28mm},
+      app/.style={draw=msipcool,fill=msipcoollight,rounded corners,align=center,minimum height=10mm,text width=28mm}]
+    \node[box] (tex) {TeX + セリフ\\{\scriptsize\cmd{\textbackslash narration}}};
+    \node[box,right=10mm of tex] (pptx) {PowerPoint\\{\scriptsize 発表者ノート}};
+    \node[app,right=10mm of pptx,yshift=7mm] (vs) {VoicedSlide\\{\scriptsize 動画}};
+    \node[app,right=10mm of pptx,yshift=-7mm] (as) {AnimatedSlide\\{\scriptsize ライブ発表}};
+    \draw[->,thick,msipmain] (tex) -- node[above,font=\scriptsize]{変換} (pptx);
+    \draw[->,thick,msipcool] (pptx) -- (vs);
+    \draw[->,thick,msipcool] (pptx) -- (as);
+  \end{tikzpicture}
+  \vskip3mm
+  \raggedright
+  \begin{itemize}
+    \item ノートの順：\cmd{@} 行 → 日本語 → \cmd{@en} → 英語
+    \item PowerPoint で直してから、\positive{そのまま動画}にもライブ発表にも
+  \end{itemize}
+\end{frame}
+
+%=============================================================
+\section{PDF から変換する}
+%=============================================================
+\contentsframe[{\narration{最後に、TeX が無くて[*PDF から変換する]ときの話です。}
+  \aslexpr{neutral}
+  \aslcue{mark:1 act=nod}}]
+
+%=============================================================
+\begin{frame}{PDF から変換する}
+  \narration{PDF だけのときは、文字を消したページの絵が[*背景]になり、その上に文字を置きます。
+    行の頭の印を見つけて、[*箇条書き]にします。
+    文字の無い PDF、たとえばスキャンした資料は、[*OCR]で読みます。}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:3 expr=thinking act=point}
+  \begin{itemize}
+    \item \positive{背景}：文字を消したページの絵（図形・画像はそのまま）
+    \item 行の頭の印（• ▶ 1. (1) beamer の玉）を見つけて\positive{箇条書き}に
+    \item 縦に組んだ数式（行列・分数）は絵に、文の中の数式は文字のまま
+    \item 文字の無い PDF は \positive{OCR}（Computer Vision Toolbox）
+  \end{itemize}
+  \begin{alertblock}{読み違い}
+    OCR と数式 OCR（pix2tex）には読み違いがあります。PowerPoint で確かめて直してください。
+  \end{alertblock}
+\end{frame}
+
+%=============================================================
+\begin{frame}{元の PDF と照合する}
+  \narration{Windows で PowerPoint があれば、書き出したファイルを PowerPoint に描かせて、
+    [*元の PDF]と比べます。
+    文字の箱の位置、字の間隔、行間、折り返しを、[*5 回]描いて直します。
+    最後に残ったずれは、下の欄に知らせます。}
+  \aslcue{mark:1 act=point}
+  \aslcue{mark:2 expr=keen}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \small
+      \begin{enumerate}
+        \item PowerPoint で描く
+        \item \positive{元の PDF} の字の位置と比べる
+        \item 箱の位置・字の間隔・行間・折り返しを直す
+        \item これを \positive{5 回}
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{block}{動かさないもの}
+        数式の絵・図・背景は元の位置のまま
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%=============================================================
+\section{まとめ}
+%=============================================================
+\begin{frame}{まとめ}
+  \narration{まとめです。
+    RefactoredSlide は、PDF や TeX のスライドを、[*直せる PowerPoint]にします。
+    字体の幅の違いなどで、少しずれるところは残ります。PowerPoint で仕上げてください。
+    詳しくは[*ユーザーマニュアル]をご覧ください。ありがとうございました。}
+  \aslcue{mark:1 expr=happy act=cheer}
+  \aslcue{mark:2 expr=shy act=wave}
+  \begin{itemize}
+    \itemsep2mm
+    \item PDF・beamer の TeX → \positive{直せる PowerPoint}
+    \item 文字・箇条書き・段階・数式（IguanaTeX）・表・ノートのセリフ
+    \item 字体の幅などで少しずれる所は、PowerPoint で仕上げる
+  \end{itemize}
+  \vskip3mm
+  \begin{exampleblock}{もっと詳しく}
+    \positive{ユーザーマニュアル}（\cmd{MANUAL.md}・PDF 版）、英語版（\cmd{MANUAL-en.md}）
+  \end{exampleblock}
+\end{frame}
+
+\end{document}

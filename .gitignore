@@ -1,0 +1,43 @@
+# 利用者の資料と書き出し (著作権と容量のため管理しない)
+*.pdf
+*.pptx
+*.tex
+!samples/**/*.tex
+!docs/manual/*.tex
+!docs/tutorial/*.tex
+
+# TeX の中間ファイル
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
+*.s2v
+*.pptx.txt
+
+# MATLAB
+*.asv
+*.mex*
+
+# Python
+__pycache__/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# MATLAB Compiler の出力
+/dist/
+
+# チュートリアルの書き出し (AnimatedSlide の viewer・動画。makeTutorialVideo)
+docs/tutorial/*_out/
+
+# 開発の引継ぎ資料は研究室のアドオン SlideLab に置く
+CLAUDE.md
+CLAUDE.local.md

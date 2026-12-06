@@ -1,0 +1,131 @@
+%%
+%% refactoredslidetutorial.sty --- RefactoredSlide 入門 (beamer) 用のスタイル
+%%
+%% 見た目は研究室のスライドのテンプレート (MsipLabSlideTemplate: Warsaw・構造の色 RGB(0,133,85)・infolines・
+%% 玉の項目・角の丸い影つきのブロック・右下のロゴ・textpos の参考文献の欄) と同じ。
+%% ただし組版は LuaLaTeX (luatexja)。セリフ (s2vnarration.sty) が LuaLaTeX を要るため
+%% (テンプレートは upLaTeX + dvipdfmx。RefactoredSlide はどちらも変換できる)。
+%%
+%% セリフとキャラクターの演出: aslnarration.sty (AnimatedSlide) があればそれ、無ければ s2vnarration.sty (SlideCore) で
+%% セリフだけ、どちらも無ければ何もしない命令にする (MATLAB Drive の写しだけでも組版できるように)。
+%%
+%% 和文の書体は BIZ UDGothic があればそれ、なければ Noto Sans CJK JP。
+%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{refactoredslidetutorial}[2026/11/05 RefactoredSlide tutorial style]
+
+%=============================================================
+% フォント
+%=============================================================
+\RequirePackage{luatexja}
+\RequirePackage{luatexja-fontspec}
+\IfFontExistsTF{BIZ UDGothic}{%
+  \setmainjfont{BIZ UDGothic}[BoldFont = BIZ UDGothic Bold]%
+  \setsansjfont{BIZ UDGothic}[BoldFont = BIZ UDGothic Bold]%
+}{%
+  \setmainjfont{Noto Sans CJK JP}[BoldFont = Noto Sans CJK JP Bold]%
+  \setsansjfont{Noto Sans CJK JP}[BoldFont = Noto Sans CJK JP Bold]%
+}
+\IfFontExistsTF{texgyreheros-regular.otf}{%
+  \setmainfont{texgyreheros}[Extension = .otf, UprightFont = *-regular, BoldFont = *-bold,
+    ItalicFont = *-italic, BoldItalicFont = *-bolditalic]%
+  \setsansfont{texgyreheros}[Extension = .otf, UprightFont = *-regular, BoldFont = *-bold,
+    ItalicFont = *-italic, BoldItalicFont = *-bolditalic]%
+}{}
+\IfFontExistsTF{texgyrecursor-regular.otf}{%
+  \setmonofont{texgyrecursor}[Extension = .otf, UprightFont = *-regular, BoldFont = *-bold]%
+}{}
+\RequirePackage{amsmath}
+\usefonttheme{professionalfonts}
+\RequirePackage{unicode-math}
+\IfFontExistsTF{NewCMMath-Regular.otf}{\setmathfont{NewCMMath-Regular.otf}}{}
+
+%=============================================================
+% パッケージ
+%=============================================================
+\RequirePackage{graphicx}
+\RequirePackage[absolute,overlay]{textpos}   % 参考文献の欄 (テンプレートと同じ)
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,matrix}
+\RequirePackage{xcolor}
+\RequirePackage{booktabs}
+\graphicspath{{figures/}{../manual/figures/}{../../resources/}}
+
+\uselanguage{japanese}
+\languagepath{japanese}
+\deftranslation[to=japanese]{Theorem}{定理}
+\deftranslation[to=japanese]{Example}{例}
+\deftranslation[to=japanese]{Definition}{定義}
+
+% セリフと演出の命令
+\IfFileExists{aslnarration.sty}{\RequirePackage{aslnarration}}{%
+  \IfFileExists{s2vnarration.sty}{\RequirePackage{s2vnarration}}{%
+    \newcommand<>{\narration}[2][ja]{}%
+    \newcommand{\pointhere}[1]{}}%
+  \newcommand<>{\aslchar}[1]{}%
+  \newcommand<>{\aslexpr}[1]{}%
+  \newcommand<>{\aslcue}[1]{}%
+  \newcommand<>{\aslsay}[2][]{}}
+
+%=============================================================
+% 配色 (研究室のテンプレートの構造の色。MSIP Lab のロゴの緑)
+%=============================================================
+\definecolor{msiplabgreen}{RGB}{0,133,85}
+\definecolor{msiplabblue}{RGB}{32,112,176}
+\definecolor{msiplaborange}{RGB}{192,80,16}
+\colorlet{msipmain}{msiplabgreen}
+\colorlet{msipmainlight}{msiplabgreen!15}
+\colorlet{msipmaindark}{msiplabgreen!60!black}
+\colorlet{msipcool}{msiplabblue}
+\colorlet{msipcoollight}{msiplabblue!15}
+\colorlet{msipwarm}{msiplaborange}
+\colorlet{msipwarmlight}{msiplaborange!15}
+
+%=============================================================
+% デザイン (MsipLabSlideTemplate と同じ)
+%=============================================================
+\mode<presentation>
+{
+  \usetheme{Warsaw}
+  \usecolortheme[RGB={0,133,85}]{structure}
+  \usefonttheme{default}
+  \setbeamertemplate{caption}[numbered]
+  \useoutertheme{infolines}
+  \setbeamertemplate{items}[ball]
+  \setbeamertemplate{blocks}[rounded][shadow=true]
+  \setbeamertemplate{navigation symbols}{}
+}
+\setbeamertemplate{section in toc shaded}[default][35]
+
+% MSIP Lab ロゴ
+\logo{\includegraphics[width=10mm]{logomsiplab.png}}
+
+% 参考文献ブロック (テンプレートと同じ。\begin{reference}{幅}{x}{y} … \end{reference})
+\newenvironment{reference}[3]{%
+  \begin{textblock*}{#1}(#2,#3)
+      \tiny\itshape\bgroup\color{red!50!black}}{\egroup\end{textblock*}}
+
+%=============================================================
+% 強調・部品
+%=============================================================
+\newcommand{\positive}[1]{%
+  \relax\ifmmode{\color{msipcool}#1}\else{\color{msipcool}\bfseries #1}\fi}
+\setbeamercolor{alerted text}{fg=msipwarm}
+% 画面のボタン名
+\newcommand{\btn}[1]{\fcolorbox{gray!60}{gray!10}{\footnotesize\color{black}\strut #1}}
+% コマンド・ファイル名
+\newcommand{\cmd}[1]{{\ttfamily\color{msipmaindark}#1}}
+% アプリの画面の写真 (無ければ枠だけ出す)
+\newcommand{\appshot}[2][\linewidth]{%
+  \IfFileExists{../manual/figures/#2}{{\setlength{\fboxsep}{0pt}\fcolorbox{gray!50}{white}{\includegraphics[width=\dimexpr#1-2\fboxrule\relax]{#2}}}}{%
+    \fbox{\parbox[c][.5\linewidth][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\scriptsize (画面: #2)}}}}
+
+% セクションの扉。セリフはフレームの中に置く (\contentsframe[{\narration{…}}])
+\newcommand{\contentsframename}{内容}
+\newcommand{\contentsframe}[1][]{%
+  \begin{frame}{\contentsframename}
+    #1%
+    \tableofcontents[currentsection]
+  \end{frame}}
+
+\endinput

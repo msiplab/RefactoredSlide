@@ -1,0 +1,18 @@
+# latexmkrc --- RefactoredSlide 入門 (beamer)
+#   latexmk refactoredslide-tutorial.tex      -> refactoredslide-tutorial.pdf
+#   latexmk refactoredslide-tutorial-en.tex   -> refactoredslide-tutorial-en.pdf
+# 組版は LuaLaTeX (luatexja)。見た目は研究室のスライドのテンプレートと同じ (テンプレートは upLaTeX だが、
+# セリフの s2vnarration.sty が LuaLaTeX を要るため)。
+
+$pdf_mode      = 4;   # lualatex で直接 PDF
+$lualatex      = 'lualatex %O -interaction=nonstopmode -synctex=1 %S';
+$pdf_previewer = 'exit';
+$max_repeat    = 5;
+$clean_ext     = 'nav snm vrb run.xml s2v';
+
+# s2vnarration.sty は共通の部品 SlideCore の latex/ (隣の ../../../SlideCore か、同梱の ../../SlideCore)、
+# aslnarration.sty (キャラクターの演出) は AnimatedSlide の latex/ (隣の ../../../AnimatedSlide。無ければセリフだけ)
+ensure_path('TEXINPUTS', '../../../SlideCore/latex//');
+ensure_path('TEXINPUTS', '../../SlideCore/latex//');
+ensure_path('TEXINPUTS', $ENV{'SLIDECORE_ROOT'} . '/latex//') if $ENV{'SLIDECORE_ROOT'};
+ensure_path('TEXINPUTS', '../../../AnimatedSlide/latex//');

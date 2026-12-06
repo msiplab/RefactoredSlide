@@ -1,0 +1,414 @@
+%%
+%% RefactoredSlide ユーザーマニュアル (A4, LuaLaTeX)
+%%
+%% ビルド   latexmk refactoredslide-manual.tex   (latexmkrc で LuaLaTeX を使う)
+%% 内容は MANUAL.md と同じにそろえる (どちらかを直したら、もう一方も直す)。
+%% 画面の写真は figures (MANUAL.md と共用)。絵文字は字体に無いので言葉で書く。
+%%
+\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage{refactoredslidemanual}
+
+\title{\textcolor{rcsgreen}{RefactoredSlide} ユーザーマニュアル\\[2mm]
+  \large PDF・beamer のスライドを PowerPoint で直せるスライドに}
+\author{新潟大学 工学部 MSIP Lab\quad 村松 正吾}
+\date{対応するアプリのバージョン：0.17.0（2026-12-06）。旧名 ReconstructedSlide（0.15.6 まで）\\[2mm]{\small 開発には MATLAB Agentic Toolkit と Claude Code を利用しました。}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+  \includegraphics[width=0.9\linewidth]{app.png}
+\end{center}
+
+\begin{note}{この本の読み方}
+  \begin{itemize}
+    \item 本文（\ref{sec:intro}〜\ref{sec:features} 章）は、アプリの使い方を順に説明します。初めての方は \ref{sec:intro}〜\ref{sec:flow} 章を読めば変換できます。
+    \item 付録は、必要になったときに読む説明です。画面を使わずに変換する、限界、困ったとき、プライバシーとライセンスがあります。
+    \item 画面のボタンや項目の名前は \ui{このように} 書きます。
+    \item 同じ内容の Markdown 版が \code{MANUAL.md} です。英語版は \code{MANUAL-en.md}・\code{refactoredslide-manual-en.pdf} です。短い紹介は \code{README.md}、変更の履歴は \code{CHANGELOG.md} です。
+  \end{itemize}
+\end{note}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+%=============================================================
+\section{できること}\label{sec:intro}
+%=============================================================
+
+RefactoredSlide は、PDF のスライドや beamer の \TeX{} を、\textbf{PowerPoint で直せるスライド（.pptx）}にする MATLAB のアプリです。背景・図・数式は元の見た目のまま絵にし、題・本文・箇条書きは PowerPoint で編集できる文字にします。姉妹のアプリ VoicedSlide（ナレーション付きの動画を作る）・AnimatedSlide（キャラクターと一緒に発表する）と、共通の部品 SlideCore を使います。
+
+\paragraph{初めての方へ（チュートリアル）} 使い方を 22 枚のスライドにまとめた「RefactoredSlide 入門」があります。研究室のスライドのテンプレートと同じ見た目で \TeX{} で書き、その \TeX{} をこのアプリで変換した PowerPoint のファイルも並べて配っています（共有フォルダ・単独アプリの一番上の \texttt{refactoredslide-tutorial.pdf}・\texttt{.pptx}、読み上げの動画 \texttt{RefactoredSlide入門.mp4}。英語版は \texttt{-en}・\texttt{Introduction to RefactoredSlide.mp4}）。元の \TeX{} は \texttt{docs/tutorial/} にあり、アプリで選んで変換を試せます。
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.13\linewidth}XXXX@{}}
+\toprule
+入力 & 背景 & 文字 & 図 & 箇条書き \\
+\midrule
+beamer の \texttt{.tex} & テーマのデザインそのもの（帯・題の箱・表紙の箱・ロゴ・下の帯） & 題・本文を編集できる文字に（字体・大きさ・色・太字・行の間隔を写す） & tikz の図・画像を、動かせる画像に & PowerPoint の箇条書き（印の色は beamer の項目の色） \\
+PDF & 文字を消したページの絵（図形・画像はそのまま） & 行・段落にまとめた編集できる文字 & 背景の中 & 行の頭の印（• ▶ - 1. (1) や beamer の玉）を見つけて PowerPoint の箇条書きに \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+ほかに、次のことをします。
+
+\begin{description}
+  \item[段階をアニメーションに] beamer の \code{\pause} などで同じページ番号が続くページを 1 枚にまとめ、クリックの「表示」「非表示」などのアニメーションにします（\ref{sec:overlay} 章）。
+  \item[数式は絵に] 数式は元のとおりの絵にし、IguanaTeX（PowerPoint のアドイン）で直せる印を付けます。PowerPoint の数式にはしません（\ref{sec:math} 章）。
+  \item[元の PDF と照合] PowerPoint で描いた結果を元の PDF と比べ、文字の位置・字の間隔・行間・折り返しを直します（Windows の PowerPoint があるとき。\ref{sec:fit} 章）。
+  \item[OCR] 文字を取り出せない PDF（スキャン、字を図形にした PDF）を読んで文字にします（\ref{sec:ocr} 章）。
+  \item[発表者ノート] \code{s2vnarration.sty} で書いたセリフを発表者ノートに入れます（\ref{sec:notes} 章）。
+\end{description}
+
+スライドの大きさは元の紙と同じです。利用者の tex は書き換えません。
+
+%=============================================================
+\section{必要なもの}\label{sec:req}
+%=============================================================
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth}X>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+もの & 何に使うか & 無いとき \\
+\midrule
+MATLAB（R2026b で確認） & アプリ本体 & 単独アプリ（MATLAB Runtime）を使う \\
+Python 3.10 以上 & PowerPoint を書く（python-pptx・pdfplumber・pypdf） & 変換できない。\ui{Python の準備} で入れる \\
+Poppler（\texttt{pdfinfo}・\texttt{pdftoppm}・\texttt{pdftotext}・\texttt{pdfdetach}） & PDF を読む・絵にする & \TeX{} Live に入っているので、\TeX{} Live があれば足りる \\
+\TeX{} Live（\texttt{latexmk}・Lua\LaTeX）と beamer & \TeX{} から変換する & PDF からだけ変換できる \\
+PowerPoint（Windows） & 元の PDF との照合 & 照合せずに書き出す \\
+Computer Vision Toolbox & 文字の無いページの OCR & そのページは絵のまま \\
+Computer Vision Toolbox Model for Text Detection（アドオン） & OCR の前に字の場所を見つける & ページ全体を読む（色の帯の上の白抜きの字などが読みにくい） \\
+Image Processing Toolbox & 色の付いた枠で文を分ける & 枠で分けない \\
+Python 3.10〜3.12（数式 OCR 用） & 数式の絵を pix2tex で読む & 元の \TeX{} の分からない数式は絵だけ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+この PC で何が使えるかは、画面の \ui{使える機能} で確かめられます（\ref{sec:features} 章）。
+
+%=============================================================
+\section{入れ方と準備}\label{sec:setup}
+%=============================================================
+
+\subsection{3 つの形}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}X@{}}
+\toprule
+形 & 向いている人 & 入れ方 \\
+\midrule
+共有フォルダ \texttt{refactoredslide}（MATLAB Drive） & MATLAB を持っている人 & 自分の MATLAB Drive にコピーし、そのフォルダで \texttt{rcsSetup} → \texttt{RefactoredSlideApp} \\
+ツールボックス \texttt{RefactoredSlide-<版>.mltbx} & MATLAB を持っている人 & ダブルクリックで入れ、\texttt{RefactoredSlideApp} \\
+単独アプリ（Windows / Linux） & MATLAB を持っていない人 & \texttt{installer/} の RefactoredSlideInstaller（無料の MATLAB Runtime もネットから入る） \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+ツールボックスと単独アプリは、配る人が用意する MATLAB Drive の共有フォルダ（この文書では仮に \code{slidetools} と書きます。閲覧のみ）に、フォルダの形は共有フォルダ \code{refactoredslide}（閲覧のみ）にあります。共有フォルダは次の更新で上書きされるので、自分の Drive にコピーして使ってください。
+
+\subsection{Python の準備（初めてのとき）}
+
+画面の \ui{Python の準備} を押すと、PowerPoint を書くための Python の環境を作り、python-pptx・pdfplumber・pypdf を入れます（ネットにつなぎます。1 分ほど）。Python 3.10 以上が要ります（python.org から入れてください）。
+
+環境の場所は、Windows では \code{%LOCALAPPDATA%\reconstructedslide\python}、ほかでは \code{~/.local/share/reconstructedslide/python} です。
+
+\subsection{数式 OCR の準備（使うときだけ）}
+
+\ui{数式 OCR の準備} を押すと、別の環境に pix2tex と PyTorch を入れ、読み取りのモデル（重み）を落とします（数 GB・数分）。Python 3.10〜3.12 が要ります。Windows の ARM の PC（Snapdragon など）では、部品のそろう x64 の Python を選びます。
+
+環境の場所は、Windows では \code{%LOCALAPPDATA%\reconstructedslide\python-math}、ほかでは \code{~/.local/share/reconstructedslide/python-math} です。環境変数 \code{RECONSTRUCTEDSLIDE_MATHPY} で、使う python を直接指定することもできます。
+
+%=============================================================
+\section{画面の見方}\label{sec:screen}
+%=============================================================
+
+\begin{center}
+  \includegraphics[width=0.85\linewidth]{app.png}
+\end{center}
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.6\linewidth}@{}}
+\toprule
+部品 & 説明 \\
+\midrule
+\endhead
+右上の言語（日本語 / English） & 画面の言語。選ぶと開き直します。VoicedSlide・AnimatedSlide と共通の設定です \\
+右上の明るさ & 画面の明るさ（OS・MATLAB に合わせる / ライト / ダーク）。次に開いたときも同じ \\
+入力 (PDF / TeX) & 変換する PDF か \texttt{.tex}。\ui{選ぶ…} で選びます \\
+出力 (.pptx) & 書き出す先。入力を選ぶと同じフォルダ・同じ名前の \texttt{.pptx} になります \\
+Python の部品 & 準備できているか。まだなら \ui{Python の準備} \\
+ページ番号が同じページを 1 枚にまとめ… & 段階をアニメーションにする（既定はオン。\ref{sec:overlay} 章） \\
+表 (tabular) を PowerPoint の表にする & 表を PowerPoint の表にする（既定はオン。TeX のとき） \\
+文字を囲む枠 … を図形にする & ブロックの箱・色の帯を PowerPoint の図形にする（既定はオン。TeX のとき） \\
+ノートのセリフからポインタの印 … を外す & ノートのポインタの印（\code{[*語]} → 語）と \code{@} の行を外し、普通の文にする（配る資料にするとき。既定はオフ） \\
+PowerPoint で描いて元の PDF と照合し… & 照合する（PowerPoint のある Windows では既定でオン。\ref{sec:fit} 章） \\
+文字の無いページは OCR で読んで… & OCR する（Computer Vision Toolbox があれば既定でオン）。右で読む言葉（日本語 (英数字も) / 英語）を選びます \\
+元の TeX の分からない数式の絵を pix2tex で読み… & 数式 OCR（準備ができていれば既定でオン）。まだなら \ui{数式 OCR の準備} \\
+\ui{▶ PowerPoint に書き出す} & 変換を始めます \\
+\ui{PowerPoint で開く} & 書き出した \texttt{.pptx} を開きます \\
+\ui{使える機能} & この PC で使える機能の一覧（\ref{sec:features} 章） \\
+\ui{終了} & 窓を閉じます \\
+下の欄 & 進み具合と知らせ（ログ） \\
+\bottomrule
+\end{longtable}}
+
+使えない機能のチェックは灰色になり、マウスを重ねると理由が出ます。
+
+%=============================================================
+\section{基本の流れ}\label{sec:flow}
+%=============================================================
+
+\begin{enumerate}
+  \item 初めてのときは \ui{Python の準備} を押します。
+  \item \ui{選ぶ…} で PDF か \code{.tex} を選びます。
+  \item 必要ならチェックを変えます（ふつうは既定のままで構いません）。
+  \item \ui{▶ PowerPoint に書き出す} を押します。進み具合の帯が出ます（下の表）。チュートリアル（28 枚）の tex で 3〜4 分（照合を含む）、照合しない PDF なら 30 秒ほどです。
+  \item 下の欄の知らせを確かめます（照合で残ったずれ、OCR・数式 OCR の数など）。
+  \item \ui{PowerPoint で開く} で確かめ、PowerPoint で直します。
+\end{enumerate}
+
+\ui{▶ PowerPoint に書き出す} を押すと、進み具合の帯が出ます。
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.5\linewidth}X@{}}
+\toprule
+帯の文 & 進み方 \\
+\midrule
+tex を組版しています（3 回を並べて） & 割合は出さず、流れる帯（3 回とも同じころに終わるため） \\
+文字の無いページを探しています・OCR で読んでいます & ページごと \\
+色の付いた枠を探しています & ページごと \\
+スライドを作っています（n / m ページ） & ページごと \\
+数式の絵を pix2tex で読んでいます & まとめて 1 回 \\
+元の PDF と照合しています（n / 5 回目） & 回ごと \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+帯の \ui{中止} を押すと、次の区切り（ページ・照合の回）で止めます。組版の 3 回は終わるまで待ちます。照合の途中で止めたときは、\code{.pptx} はその前の回のまま残ります（それより前に止めたときは書き出しません）。照合のために自分で起動した PowerPoint は閉じます。
+
+%=============================================================
+\section{TeX (beamer) から変換する}\label{sec:tex}
+%=============================================================
+
+\TeX{} を選ぶと、同じ tex を 3 回組版します（ふつう・デザインだけ・飾りだけ）。\code{latexmk} の \code{-usepretex} で \code{reconstructedslide.sty} を前から読み込ませるので、利用者の tex は書き換えません。tex のフォルダに \code{latexmkrc} があればその設定で、無ければ Lua\LaTeX{} で組版します。
+
+\begin{description}
+  \item[背景] テーマのデザインだけを組版した絵（帯・題の箱・ロゴ・下の帯）。
+  \item[文字] 題・本文を編集できる文字に。字体は対応表で PowerPoint の字体（BIZ UDGothic・Arial・Courier New など）に置き換えます。\TeX{} が折り返した行はつなぎ（PowerPoint で直すと折り返し直す）、\code{\\} などで早く終わった行と、等幅の行（コード）は改行を残します。
+  \item[箇条書き] 1 つのリストは 1 つの箱（項目ごとの段落、入れ子は下の段、番号は続けて数える）。
+  \item[図] tikz の図・画像を、動かせる画像に。
+  \item[ブロック] （\code{block}・\code{exampleblock}・\code{alertblock}）箱は文字の下の透明な絵にして見た目を保ちます。
+  \item[表] （\code{tabular}）PowerPoint の表にします（多くの行で同じ位置から始まる字を列の頭に。マスの字は元の位置、罫線は元の絵のまま）。列の頭が 2 つ見つからない表と、［表 (tabular) を PowerPoint の表にする］を外したときは、列ごとの文字の箱を元の位置に置きます。
+  \item[枠] 文字を囲む枠（ブロックの題と本文の箱・\code{\colorbox} の帯・枠の線）は PowerPoint の図形にします（色と角の丸みを写す。影は絵のまま）。［文字を囲む枠 … を図形にする］を外すと絵のままです。
+  \item[数式] \ref{sec:math} 章。
+\end{description}
+
+\textbf{アドオン}：研究室の beamer のテーマや \code{.sty} をアドオン（\code{slideaddon.json} のあるフォルダ）にまとめておくと、組版のときの検索先に入ります。tex のフォルダに写す必要はありません。\ui{アドオン…} で足したり外したりでき、登録は VoicedSlide・AnimatedSlide と共通です。作り方は SlideCore の \code{ADDONS.md} にあります。
+
+%=============================================================
+\section{PDF から変換する}\label{sec:pdf}
+%=============================================================
+
+PDF だけのとき（PowerPoint・Keynote・Word などで作った PDF、\TeX{} の元の無い PDF）は、文字を消したページの絵を背景にし、PDF の文字を行・段落にまとめて編集できる文字にします。
+
+\begin{description}
+  \item[箇条書き] 行の頭の印（• ▶ - などの字、beamer の玉などの図形、1. (1) などの番号）を見つけて PowerPoint の箇条書きにします。図形の印は背景から消します（印の色はそのまま）。
+  \item[色の付いた枠] ページの中の色の付いた枠（ブロック・色の箱・図）の範囲を見つけ、枠をまたいで字を 1 行にしたり、行を段落・リストにつないだりしません（Image Processing Toolbox）。
+  \item[見えない字] PDF の中に残っている見えない字（\code{\pause} などで隠れた字）は文字にしません。
+  \item[名前の無い字] pifont の \code{\ding} の丸数字（①②…）と印（✓ ★ など）は、その字にします。ほかの名前の分からない字は、文字にせず絵のまま残します。
+  \item[「(a)」「(1)」で始まる行] 見出しの字のある行として、前の行につながず新しい段落にします。
+  \item[文字の無いページ] \ref{sec:ocr} 章。
+\end{description}
+
+%=============================================================
+\section{段階 (オーバーレイ) とアニメーション}\label{sec:overlay}
+%=============================================================
+
+続くページでページ番号が同じもの（beamer の \code{\pause}・\code{\item<2->}・\code{[<+->]}・\code{\only}・\code{\uncover} など）は、PowerPoint の 1 枚にまとめます。段階のページを比べて変化を見分け、アニメーションにします。
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}X>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+変化 & アニメーション \\
+\midrule
+後の段階で出る文字（箇条書きは項目ごと）・図 & クリックの「表示」 \\
+途中で消えるもの（\texttt{\textbackslash only}） & 「非表示」 \\
+段階で上下に動く文字 & 「軌跡」 \\
+薄く見せておく字（\texttt{\textbackslash setbeamercovered\{transparent\}}） & 「透明」で薄く出しておき、その段階で濃く \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+PowerPoint の編集の画面には、最後の段階（できあがり）の形が見えます。チェックを外すと 1 ページ 1 枚にします。
+
+%=============================================================
+\section{数式}\label{sec:math}
+%=============================================================
+
+数式は\textbf{元のとおりの絵}にします。PowerPoint の数式にはしません。
+
+\subsection{数式を見つける}
+
+\begin{description}
+  \item[\TeX{} から] 組版のときに数式の始めと終わりに印を書かせるので、文の中の数式も含めて範囲を正確に見つけ、すべて絵にします（数式の前後の文字は、元の位置に置く別の箱になります）。
+  \item[PDF から] 字体（数式の字体か）と字（ギリシャ文字・数式の記号・斜体の 1 字の変数は数式らしく、和文・3 字以上の英単語は本文らしい）から、行の数式らしさを決めます。行列・分数・大きな括弧など縦に組んだ数式、ほぼ数式だけの行（別行立ての式）、小さな字が上下に重なる行（\code{\tfrac12} などの小さな分数）は絵にします。本文に混じる短い式は文字のままです（添字は上付き・下付き）。
+\end{description}
+
+\subsection{IguanaTeX で直す}
+
+数式の絵には \textbf{IguanaTeX}（PowerPoint のアドイン）の印（式の \TeX）を付けます。PowerPoint で絵を選び、IguanaTeX の \ui{Edit LaTeX display} を押すと、式を直して組み直せます。
+
+\begin{description}
+  \item[\TeX{} から] 式の元を Sync\TeX{} と字の照らし合わせで探します。自分の命令（\code{\newcommand}）は tex のフォルダの \code{.sty} から読み込みます。
+  \item[元の \TeX{} の分からない式] （PDF だけのとき、元を見つけられなかったとき）数式 OCR（pix2tex）で読みます。式の前に「pix2tex で読んだ式」という注釈が入ります。
+\end{description}
+
+\begin{warn}{数式 OCR の読み違い}
+  pix2tex は読み違えることがあります（\code{a[n]} を \code{a[m]} と読む、行列を分数と読むなど）。IguanaTeX で確かめて直してください。
+\end{warn}
+
+%=============================================================
+\section{元の PDF との照合}\label{sec:fit}
+%=============================================================
+
+PowerPoint のある Windows では、書き出した \code{.pptx} を PowerPoint に描かせ、元の PDF の字の位置と比べて、文字の箱ごとに直します。
+
+\begin{itemize}
+  \item 箱の位置（最初の行の左と基準線）
+  \item 字の間隔（段落ごと。PowerPoint の字体の幅の違いを埋める）
+  \item 行間と段落の前の空き（行間は倍数で。PowerPoint は固定の行間を 1 pt 刻みに丸めるため）
+  \item 折り返し（位置か行の数が元と違う段落は、元の行の終わりで改行を入れる）
+  \item OCR で読んだページは字の大きさも
+\end{itemize}
+
+5 回描いて直し、最後に残ったずれ（行の数が元と違う箱、折り返しが違う箱のあるスライド）を下の欄に知らせます。数式の絵・図・背景は元の位置のまま動かしません。チュートリアル（28 枚）で 1 分ほど増えます。
+
+照合のあいだ、RefactoredSlide は PowerPoint を使います（5 回とも同じ PowerPoint）。すでに開いている PowerPoint は閉じません（自分で起動したときだけ終わらせます）。
+
+%=============================================================
+\section{文字の無い PDF の OCR}\label{sec:ocr}
+%=============================================================
+
+スキャンした資料や、字を図形にして書き出した PDF（Keynote・Illustrator の「アウトライン化」など）のように、ページから文字を取り出せないときは、そのページを OCR で読んで編集できる文字にし、読んだ字を背景の絵から消します（まわりの色で埋めます）。
+
+\begin{itemize}
+  \item 読む言葉: 日本語（英数字も）/ 英語（画面の右のドロップダウン）。
+  \item Text Detection のアドオンがあれば、先に字の場所を見つけてから場所ごとに読みます（色の帯の上の白抜きの字なども読めます）。
+  \item 字体は分からないので既定の字体、字の大きさは字の場所の高さから決めます（照合すれば合わせます）。
+  \item 確かさの低い語と行の頭の印は絵のまま残します。読み違いは PowerPoint で直してください。数式は読み取りません。
+\end{itemize}
+
+%=============================================================
+\section{発表者ノート (セリフ)}\label{sec:notes}
+%=============================================================
+
+セリフを \code{s2vnarration.sty}（VoicedSlide・AnimatedSlide と共通）で書いた tex か、その PDF なら、セリフを\textbf{発表者ノート}に入れます。ノートは VoicedSlide・AnimatedSlide の PowerPoint の入力で読み戻せる書き方です（\code{@} 行 → 日本語 → \code{@en} → 英語）。PDF からセリフを取り出すには Poppler の \code{pdfdetach} を使います（無ければ PDF の横の \code{.s2v} を読みます）。
+
+%=============================================================
+\section{使える機能の一覧}\label{sec:features}
+%=============================================================
+
+\begin{center}
+  \includegraphics[width=0.85\linewidth]{features.png}
+\end{center}
+
+\ui{使える機能} を押すと、この PC で使える機能と、使えないときに要るもの・入れ方の一覧が出ます。使える行は寒色（✓）、使えない行は暖色（×）の薄い塗りです。「見つけたもの」は、見つけたプログラムの場所や版です。
+
+\ui{OCR を実際に試す} は、小さな絵で OCR と字の場所の検出を実際に試します（初めは数十秒）。単独アプリでは、Text Detection のアドオンが入っていても動かないことがあるので、これで確かめてください。
+
+MATLAB のコマンドでも同じ表が得られます（付録 \ref{app:cli}）。
+
+%=============================================================
+\appendix
+%=============================================================
+
+\section{画面を使わずに変換する}\label{app:cli}
+
+\begin{Verbatim}
+rcsSetup                                          % パスを設定 (アプリも自動で呼ぶ)
+r = rcs.convert("lecture.tex");                   % lecture.pptx を tex の横に
+r = rcs.convert("slides.pdf", Out="x.pptx");      % 書き出す先を指定
+r = rcs.convert("lecture.tex", Overlays=false);   % 段階をまとめず、1 ページ 1 枚
+r = rcs.convert("lecture.tex", Fit=false);        % PowerPoint で照合しない
+r = rcs.convert("scan.pdf", OcrModel="english");  % 文字の無いページを英語で読む
+                                                  %   (Ocr=false で読まない)
+r = rcs.convert("slides.pdf", MathOcr=false);     % 数式 OCR をしない
+r = rcs.convert("lecture.tex", Progress=@disp);   % 進み具合を表示
+r = rcs.convert("lecture.tex", ...                % 全体の割合と今していること
+        Bar=@(f, m) fprintf("%3.0f%% %s\n", 100 * f, m));
+T = rcs.features()                                % この PC で使える機能の一覧
+T = rcs.features(Try=true)                        % OCR を実際に試す
+\end{Verbatim}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.3\linewidth}X@{}}
+\toprule
+引数 & 既定 & 意味 \\
+\midrule
+\texttt{Out} & 入力と同じ名前の \texttt{.pptx} & 書き出す先 \\
+\texttt{Overlays} & \texttt{true} & 段階を 1 枚にまとめてアニメーションに \\
+\texttt{Fit} & PowerPoint があれば \texttt{true} & 元の PDF と照合する \\
+\texttt{Ocr} & Computer Vision Toolbox があれば \texttt{true} & 文字の無いページを OCR で読む \\
+\texttt{OcrModel} & \texttt{"japanese"} & OCR の言葉（\texttt{"japanese"} / \texttt{"english"}） \\
+\texttt{MathOcr} & 準備ができていれば \texttt{true} & 元の \TeX{} の分からない数式を pix2tex で読む \\
+\texttt{Dpi} / \texttt{FigDpi} & 200 / 300 & 背景の絵 / 図・数式の絵の細かさ \\
+\texttt{Progress} & なし & 知らせの文を受け取る関数 \texttt{fn(文)}（画面の下の欄） \\
+\texttt{Bar} & なし & 進み具合を受け取る関数 \texttt{fn(割合, 文)}。割合は 0〜1（組版の間は NaN） \\
+\texttt{Cancel} & なし & 中止するかを返す関数 \texttt{fn()}。true なら次の区切りで \texttt{rcs:cancelled} のエラー \\
+\texttt{Keep} & \texttt{false} & 作業用のフォルダを残す（確かめるとき） \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+返り値 \code{r} は \code{out}（書いた \code{.pptx}）、\code{pages}（スライドごとの文字・図・段階の数）、\code{msgs}（知らせ）、\code{notes}（ノートの枚数）、\code{fit}（照合の結果）を持ちます。
+
+\code{rcs.features} の表は \code{Feature}（機能）・\code{Ok}（使えるか）・\code{Needs}（要るもの・入れ方）・\code{Detail}（見つけたもの）の 4 列です。
+
+\section{限界}\label{app:limits}
+
+\begin{itemize}
+  \item 字体は PowerPoint の字体に置き換えるので、照合しないときは行の折り返しが少しずれることがあります。照合しても、行の中の 1 字ずつの位置（字の形と幅）は元と同じにはなりません。
+  \item 照合で改行を入れた段落は、PowerPoint で文を直しても折り返し直しません。照合は PowerPoint のある Windows だけです。
+  \item PDF だけのときは、本文に混じる数式は文字のままです。表も見分けません。
+  \item \TeX{} から変換したとき、文の中の数式のある行は、数式の前後で別の箱になります（PowerPoint で文を直しても続けて流れません）。行をまたぐ数式は文字のままです。
+  \item IguanaTeX の印は、式の元を確かに見つけられたものだけに付けます（数式 OCR を使えば、元の分からない式にも付きますが、読み違いがあります）。
+  \item beamer の項目の玉の立体感は、PowerPoint の「●」になります（色は同じ）。
+  \item 段階の文字の動きは上下のずれだけを見分けます。PDF だけのときは、段階で変わる図形は、変わった所の絵を重ねて出します。
+  \item OCR は文字の無いページだけを読みます（文字のあるページの、図の画像の中の字は読みません）。
+  \item MATLAB の \code{.fig} から PowerPoint のグラフを作る機能は、これから作ります。
+\end{itemize}
+
+\section{困ったときは}\label{app:trouble}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}X@{}}
+\toprule
+こんなとき & 確かめること \\
+\midrule
+\ui{▶ PowerPoint に書き出す} で「Python の部品がまだありません」 & \ui{Python の準備} を押す。Python 3.10 以上が無ければ python.org から入れる \\
+TeX を選ぶと組版で止まる & \texttt{latexmk} があるか（\ui{使える機能} の「TeX (beamer) から変換」）。下の欄の組版のログを見る。セリフ（\texttt{s2vnarration.sty}）を書いた tex は Lua\LaTeX{} が要る \\
+照合のチェックが灰色 & PowerPoint の無い PC（Windows 以外を含む）。照合せずに書き出します \\
+照合の後に「行の数が元と違う箱が残った」 & 知らせのスライドを PowerPoint で見て、折り返しを手で直す \\
+OCR のチェックが灰色 & Computer Vision Toolbox が無い。アドオン エクスプローラーで入れる \\
+OCR の字が読めていない・字の場所がずれる & \ui{使える機能} の \ui{OCR を実際に試す} で、字の場所の検出が動くか確かめる。読む言葉が資料と合っているか \\
+数式のチェックが灰色 & \ui{数式 OCR の準備} を押す（Python 3.10〜3.12 が要る） \\
+数式の絵の式が違う & IguanaTeX の \ui{Edit LaTeX display} で直す（pix2tex の読み違い） \\
+ブロックの文と横の図の説明がつながる & Image Processing Toolbox があるか（\ui{使える機能} の「色の付いた枠で分ける」） \\
+画面が英語（日本語）になった & 右上の言語の欄で選び直す（VoicedSlide・AnimatedSlide と共通の設定） \\
+PowerPoint で「\textbackslash」が「¥」に見える & 日本語の Windows の PowerPoint の表示です（字体を変えても同じ）。ファイルの中は「\textbackslash」のままで、写せば「\textbackslash」になります \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{プライバシーとライセンス}\label{app:license}
+
+\begin{itemize}
+  \item 変換はすべてこの PC の中で行います。数式 OCR（pix2tex）も PC の中で動き、式の絵を外に送りません。ネットにつなぐのは \ui{Python の準備}・\ui{数式 OCR の準備} で部品を入れるときだけです。
+  \item コードは MIT（\code{LICENSE}）。研究室のロゴ（\code{resources/logomsiplab.png}）は MIT の対象外です。
+  \item 使う Python の部品: python-pptx（MIT）、pdfplumber（MIT。pdfminer.six（MIT）・pypdfium2（Apache-2.0 / BSD-3）を含む）、pypdf（BSD-3）、数式 OCR は pix2tex（MIT）・PyTorch（BSD-3）ほか。どれも同梱せず、準備のボタンで入れます。
+\end{itemize}
+
+\end{document}

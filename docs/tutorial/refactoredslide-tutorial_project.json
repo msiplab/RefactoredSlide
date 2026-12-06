@@ -1,0 +1,19 @@
+{
+  "converter": "pdftoppm",
+  "charPos": "outright",
+  "charScale": 0.3,
+  "logo": "off",
+  "dictFile": "refactoredslide-tutorial_dict.csv",
+  "narrationGap": 1.2,
+  "audioLang": "ja",
+  "subLangs": "ja",
+  "subtitle": "character",
+  "distTitle": "RefactoredSlide入門",
+  "mainChar": "",
+  "mainVoice": "synth",
+  "buddyChar": "msip",
+  "buddyVoice": "synth",
+  "ttsEngine": "pyopenjtalk",
+  "ojtVoice": "m001",
+  "charVoice": "mei"
+}

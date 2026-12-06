@@ -1,0 +1,168 @@
+%% reconstructedslide.sty --- RefactoredSlide (beamer の tex を PowerPoint に) の組版の補助
+%%
+%% 利用者の tex は変えない。RefactoredSlide が組版のときに前から読み込ませて、同じ tex を 3 回組版する:
+%%   latexmk -jobname=<名前>-rcs-record "-usepretex=\def\reconstructedslidemode{record}\RequirePackage{reconstructedslide}" <名前>.tex
+%%   record : 見た目は変えず、題・本文・項目・ブロック・図の位置と beamer の色を <jobname>.pptx.txt に書く (文字と図の元)
+%%   design : テーマのデザインだけ (本文と、題・表紙の文字を見えなくする) → PowerPoint の背景の絵
+%%   deco   : 本文の飾りだけ (ブロックの箱など。文字・図・テーマ・項目の印は見えなくする) → 文字の下の透明な絵
+%% LuaLaTeX・pdfLaTeX・XeLaTeX で動く (位置は \savepos / \pdfsavepos、見えなくするのは PDF の描画モード 3 Tr と不透明度 0)。
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{reconstructedslide}[2026/10/30 v0.1.0 RefactoredSlide]
+\providecommand\reconstructedslidemode{record}
+\def\rcs@design{design}
+\def\rcs@record{record}
+\def\rcs@deco{deco}
+
+%-------------------------------------------------------------
+% 組版の方式ごとの違い
+%-------------------------------------------------------------
+\ifdefined\pdfextension
+  \def\rcs@literal#1{\pdfextension literal{#1}}          % LuaTeX
+\else\ifdefined\pdfliteral
+  \def\rcs@literal#1{\pdfliteral{#1}}                     % pdfTeX
+\else
+  \def\rcs@literal#1{\special{pdf:literal #1}}            % XeTeX (dvipdfmx)
+\fi\fi
+\ifdefined\savepos
+  \let\rcs@savepos\savepos \let\rcs@lastx\lastxpos \let\rcs@lasty\lastypos
+\else
+  \let\rcs@savepos\pdfsavepos \let\rcs@lastx\pdflastxpos \let\rcs@lasty\pdflastypos
+\fi
+
+% 見えなくする・戻す (文字は描画モード 3 = 描かない、図形・画像は不透明度 0)
+\def\rcs@textoff{\rcs@literal{3 Tr}}
+\def\rcs@texton{\rcs@literal{0 Tr}}
+\def\rcs@inkoff{\pgfsetfillopacity{0}\pgfsetstrokeopacity{0}}
+\def\rcs@inkon{\pgfsetfillopacity{1}\pgfsetstrokeopacity{1}}
+\def\rcs@theme{background canvas,background,headline,footline,sidebar left,sidebar right}
+\def\rcs@items{itemize item,itemize subitem,itemize subsubitem,enumerate item,enumerate subitem,enumerate subsubitem}
+
+%-------------------------------------------------------------
+% record の位置の印 (sp。原点はページの左下)
+%   S 紙の幅 高さ               C <beamer の色>|r,g,b
+%   B/E  本文の始め・終わり     T/U  題の始め・終わり     L/M  表紙の始め・終わり
+%   I<n> 項目の印 (n = 深さ)    N<n> 番号つきの項目    J 印の終わり (印が文字のテーマで、その字を本文から除く)
+%   KB/KT/KE ブロックの始め・題の終わり・終わり
+%   G    画像 (幅 高さ 深さ ファイル)   P  tikz の図 (幅 高さ 深さ)
+%   TAB  表 (tabular。幅 高さ 深さ)
+%   MB/ME 文の中の数式の始め・終わり (番号)   MD 別行立ての数式の始め (番号)。いちばん外の式だけ (行列のマス・\text の中の式は数えない)
+%         上下の中央にそろえる minipage・\parbox (beamer の columns[c] の段) が箱を包む $\vcenter{…}$ と、
+%         tabular が表を包む $…$ は数式と見ない
+%-------------------------------------------------------------
+\newwrite\rcs@out
+\newif\ifrcs@body
+\newif\ifrcs@inmath
+\newif\ifrcs@skipmath
+\newcount\rcs@fig
+\newcount\rcs@tab
+\newcount\rcs@mathid
+\newbox\rcs@box
+\def\rcs@mark#1#2{\rcs@savepos\write\rcs@out{#1 \thepage\space\the\rcs@lastx\space\the\rcs@lasty\space#2}}
+% 箱を測って印をつけてから置く (左下 = 基準線から深さの分だけ下)。大きさはすぐに展開する (\write は ship out のとき)
+\def\rcs@boxmark#1#2{%
+  \leavevmode\edef\rcs@tmp{\noexpand\rcs@mark{#1}{\the\wd\rcs@box\space\the\ht\rcs@box\space\the\dp\rcs@box\space#2}}\rcs@tmp
+  \box\rcs@box}
+% 図 (本文の中の画像と tikz の図)。何をするかは型ごとに決める (既定は何もしない)
+\def\rcs@figbox#1#2#3{#2}
+\def\rcs@figbegin{}
+\def\rcs@figend{}
+\newcommand\rcs@igs[2][]{\rcs@igwrap{#2}{\rcs@ig*[#1]{#2}}}
+\newcommand\rcs@ign[2][]{\rcs@igwrap{#2}{\rcs@ig[#1]{#2}}}
+\def\rcs@igwrap#1#2{\ifrcs@body\ifnum\rcs@fig=0 \rcs@figbox{G}{#2}{\detokenize{#1}}\else #2\fi\else #2\fi}
+\def\rcs@tikzbegin{\ifrcs@body\ifnum\rcs@fig=0 \rcs@figbegin\fi\global\advance\rcs@fig1 \fi}
+\def\rcs@tikzend{\ifrcs@body\global\advance\rcs@fig-1 \ifnum\rcs@fig=0 \rcs@figend\fi\fi}
+% beamer の色を RGB で書く: C <名前>|r,g,b  (#1 = fg / bg)
+\def\rcs@color#1#2{\begingroup\usebeamercolor[#1]{#2}\extractcolorspecs{.}{\rcs@cm}{\rcs@cs}%
+  \convertcolorspec{\rcs@cm}{\rcs@cs}{RGB}\rcs@rgb\immediate\write\rcs@out{C #2|\rcs@rgb}\endgroup}
+% 数式の範囲 (record)。#1 = MB / MD、#2 = 終わりにすること。\aftergroup で式の外 (閉じた $ の後) に印を置く
+\def\rcs@mathbegin#1#2{\ifrcs@skipmath\global\rcs@skipmathfalse\else\ifrcs@body\ifnum\rcs@fig=0 \ifrcs@inmath\else
+  \global\rcs@inmathtrue\global\advance\rcs@mathid1 \xdef\rcs@curid{\the\rcs@mathid}%
+  \edef\rcs@tmp{\noexpand\rcs@mark{#1}{\rcs@curid}}\rcs@tmp\aftergroup#2\fi\fi\fi\fi}
+\def\rcs@mathend{\global\rcs@inmathfalse\edef\rcs@tmp{\noexpand\rcs@mark{ME}{\rcs@curid}}\rcs@tmp}
+\def\rcs@dispend{\global\rcs@inmathfalse}
+% 別行立ての式 (record)。印は書かず、式の中にいることだけを覚える (中の $ を文の中の式と数えない)。
+% 印 (\pdfsavepos・\write の whatsit) を $$ の直後に置くと、amsmath の align・gather などの $$\halign が
+% 「Improper \halign inside $$'s」になる (講義のスライドで組版が止まった。0.14.1)。MD の印はどこでも読んでいなかった
+\def\rcs@dispbegin{\ifrcs@skipmath\global\rcs@skipmathfalse\else\ifrcs@body\ifnum\rcs@fig=0 \ifrcs@inmath\else
+  \global\rcs@inmathtrue\aftergroup\rcs@dispend\fi\fi\fi\fi}
+% 表 (tabular) を測る (入れ子は外だけ)
+\def\rcs@tabbegin{\ifrcs@body\ifnum\rcs@fig=0 \ifnum\rcs@tab=0 \setbox\rcs@box\hbox\bgroup\fi\global\advance\rcs@tab1 \fi\fi}
+\def\rcs@tabend{\ifrcs@body\ifnum\rcs@fig=0 \global\advance\rcs@tab-1 \ifnum\rcs@tab=0 \egroup\rcs@boxmark{TAB}{}\fi\fi\fi}
+% テンプレートの前後に足す (名前に空白があるので展開してから)
+\def\rcs@around#1#2#3{\edef\rcs@n{#1}\expandafter\addtobeamertemplate\expandafter{\rcs@n}{#2}{#3}}
+
+\AtBeginDocument{%
+  \@ifclassloaded{beamer}{}{\PackageError{reconstructedslide}{RefactoredSlide reads beamer documents only}{}}%
+  \let\rcs@ig\includegraphics
+  \renewcommand\includegraphics{\@ifstar{\rcs@igs}{\rcs@ign}}%
+  \BeforeBeginEnvironment{tikzpicture}{\rcs@tikzbegin}%
+  \AfterEndEnvironment{tikzpicture}{\rcs@tikzend}%
+  % circuitikz 環境は中で \tikzpicture を (\begin を通らずに) 呼ぶので、tikzpicture の前後のフックが働かない。
+  % 図として包まないと、回路図の中の字と数式が図から外れて文字の箱・数式の絵になる (回路図の多いスライドで。0.15.1)
+  \BeforeBeginEnvironment{circuitikz}{\rcs@tikzbegin}%
+  \AfterEndEnvironment{circuitikz}{\rcs@tikzend}%
+  \AtBeginEnvironment{beamer@framepauses}{\rcs@bodytrue}%
+  \AtEndEnvironment{beamer@framepauses}{\rcs@bodyfalse}%
+  %--- design: テーマだけ ---
+  \ifx\reconstructedslidemode\rcs@design
+    \AtBeginEnvironment{beamer@framepauses}{\rcs@inkoff}%
+    \addtobeamertemplate{frametitle}{\rcs@inkon\rcs@textoff}{\rcs@texton\rcs@inkoff}%
+    \addtobeamertemplate{title page}{\rcs@inkon\rcs@textoff}{\rcs@texton\rcs@inkoff}%
+    \AtEndEnvironment{beamer@framepauses}{\rcs@inkon\rcs@texton}%
+    % テーマの部分は、本文の前に描かれても後に描かれても見えるように、自分の前で戻し、後でまた消す
+    \@for\rcs@t:=\rcs@theme\do{\rcs@around{\rcs@t}{\rcs@inkon\rcs@texton}{\rcs@inkoff}}%
+  \fi
+  %--- deco: 本文の飾りだけ (項目の印は PowerPoint の箇条書きにするので描かない) ---
+  \ifx\reconstructedslidemode\rcs@deco
+    \AtBeginEnvironment{beamer@framepauses}{\rcs@inkon\rcs@textoff}%
+    \addtobeamertemplate{frametitle}{\rcs@inkoff}{\rcs@inkon}%
+    \addtobeamertemplate{title page}{\rcs@inkoff}{\rcs@inkon}%
+    \AtEndEnvironment{beamer@framepauses}{\rcs@inkon\rcs@texton}%
+    \@for\rcs@t:=\rcs@theme\do{\rcs@around{\rcs@t}{\rcs@inkoff}{\rcs@inkon\rcs@textoff}}%
+    \@for\rcs@t:=\rcs@items\do{\rcs@around{\rcs@t}{\rcs@inkoff}{\rcs@inkon}}%
+    \def\rcs@figbox#1#2#3{{\rcs@inkoff#2}\rcs@inkon}%
+    \def\rcs@figbegin{\rcs@inkoff}%
+    \def\rcs@figend{\rcs@inkon}%
+    % 文の中の数式の線 (分数の線・\overline・√ の線) は描かない (0.15.3)。数式は record の絵に線ごと入る。deco の線は
+    % record より少しずれる (約 2 bp) ので、数式の絵の地を透明にすると二重に見えた。
+    % 図の中の式・表を包む $・中央にそろえる箱の $ は除く (record と同じ)。別行立ての式は $$ の後に印を置くと
+    % amsmath の揃えた式が組めない (0.14.1) ので、ここでは扱わない (pptx_build.py が飾りの絵から線を消す)
+    \def\rcs@decomath{\ifrcs@skipmath\global\rcs@skipmathfalse\else\ifrcs@body\ifnum\rcs@fig=0 \ifrcs@inmath\else
+      \global\rcs@inmathtrue\rcs@inkoff\aftergroup\rcs@decomathend\fi\fi\fi\fi}%
+    \def\rcs@decomathend{\global\rcs@inmathfalse\rcs@inkon}%
+    \everymath\expandafter{\the\everymath\rcs@decomath}%
+    \patchcmd\@iiiparbox{\@pboxswtrue}{\@pboxswtrue\global\rcs@skipmathtrue}{}{\PackageWarning{reconstructedslide}{Cannot patch \string\@iiiparbox}}%
+    \BeforeBeginEnvironment{tabular}{\global\rcs@skipmathtrue}%
+  \fi
+  %--- record: 位置を書く ---
+  \ifx\reconstructedslidemode\rcs@record
+    \immediate\openout\rcs@out=\jobname.pptx.txt
+    \immediate\write\rcs@out{S \the\paperwidth\space\the\paperheight}%
+    \@for\rcs@t:={normal text,structure,frametitle,itemize item,itemize subitem,itemize subsubitem,enumerate item,title}\do{\rcs@color{fg}{\rcs@t}}%
+    \AtBeginEnvironment{beamer@framepauses}{\rcs@mark{B}{}}%
+    \AtEndEnvironment{beamer@framepauses}{\rcs@mark{E}{}}%
+    \addtobeamertemplate{frametitle}{\rcs@mark{T}{}}{\rcs@mark{U}{}}%
+    \addtobeamertemplate{title page}{\rcs@mark{L}{}}{\rcs@mark{M}{}}%
+    \addtobeamertemplate{itemize item}{\rcs@mark{I1}{}}{\rcs@mark{J}{}}%
+    \addtobeamertemplate{itemize subitem}{\rcs@mark{I2}{}}{\rcs@mark{J}{}}%
+    \addtobeamertemplate{itemize subsubitem}{\rcs@mark{I3}{}}{\rcs@mark{J}{}}%
+    \addtobeamertemplate{enumerate item}{\rcs@mark{N1}{}}{\rcs@mark{J}{}}%
+    \addtobeamertemplate{enumerate subitem}{\rcs@mark{N2}{}}{\rcs@mark{J}{}}%
+    \addtobeamertemplate{enumerate subsubitem}{\rcs@mark{N3}{}}{\rcs@mark{J}{}}%
+    \@for\rcs@t:={block,block alerted,block example}\do{%
+      \rcs@around{\rcs@t\space begin}{\rcs@mark{KB}{}}{\rcs@mark{KT}{}}%
+      \rcs@around{\rcs@t\space end}{}{\rcs@mark{KE}{}}}%
+    \def\rcs@figbox#1#2#3{\setbox\rcs@box\hbox{#2}\rcs@boxmark{#1}{#3}}%
+    \def\rcs@figbegin{\setbox\rcs@box\hbox\bgroup}%
+    \def\rcs@figend{\egroup\rcs@boxmark{P}{}}%
+    \everymath\expandafter{\the\everymath\rcs@mathbegin{MB}\rcs@mathend}%
+    % 中央にそろえる箱は、中身を組んだ後で $\vcenter{…}$ に包む (LaTeX の \@iiiparbox)。その $ だけ数えない
+    % (beamer の columns[c] の段がまるごと文の中の数式と見なされ、段の真ん中の高さの行が消えていた。0.14.0)
+    \patchcmd\@iiiparbox{\@pboxswtrue}{\@pboxswtrue\global\rcs@skipmathtrue}{}{\PackageWarning{reconstructedslide}{Cannot patch \string\@iiiparbox}}%
+    \everydisplay\expandafter{\the\everydisplay\rcs@dispbegin}%
+    % tabular も表をまるごと $…$ に包む (表の真ん中の行が数式の絵になっていた。0.14.0)。その $ だけ数えない
+    \BeforeBeginEnvironment{tabular}{\rcs@tabbegin\global\rcs@skipmathtrue}%
+    \AfterEndEnvironment{tabular}{\rcs@tabend}%
+  \fi
+}
+\endinput
