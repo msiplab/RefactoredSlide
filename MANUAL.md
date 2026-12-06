@@ -132,7 +132,7 @@ buildApp("", Installer=false)    % 同じ場所に実行ファイルだけ作る
 **単独アプリを使う（受け取った人）**
 
 1. 出力のフォルダ（`app-win64` など）をまるごと受け取ります。
-2. `installer/` の `RefactoredSlideInstaller` を実行します。ネットにつながっている必要があります。無料の MATLAB Runtime（数 GB）を落とすので、初めて入れるときは時間がかかります。Windows では、コード署名の無いアプリの警告が出ることがあります。［詳細情報］→［実行］で進めます。
+2. `installer/` の `RefactoredSlideInstaller` を実行します。ネットにつながっている必要があります。無料の MATLAB Runtime（数 GB）を落とすので、初めて入れるときは時間がかかります。Windows では、コード署名の無いアプリの警告が出ることがあります。［詳細情報］→［実行］で進めます。「この不明な発行元からのアプリがデバイスに変更を加えることを許可しますか?」（ユーザー アカウント制御）が出たら、［はい］を押します。
 3. Windows では、スタート メニューの RefactoredSlide から始めます。MATLAB Runtime が立ち上がるまで、起動には少し時間がかかります（Windows では起動画面が出ます）。
 
 - 作ったときと同じリリースの MATLAB Runtime がすでにある PC では、`app/` の実行ファイルをそのまま実行できます。Linux は `./run_RefactoredSlide.sh <MATLAB Runtime のフォルダ>` です。

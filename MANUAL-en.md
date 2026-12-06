@@ -132,7 +132,7 @@ buildApp("", Installer=false)    % only the executable, in the same place (for t
 **Using the standalone app (for the receiver)**
 
 1. Get the whole output folder (`app-win64` and so on).
-2. Run `RefactoredSlideInstaller` in `installer/`. An internet connection is required. The free MATLAB Runtime (several GB) is downloaded, so the first installation takes a while. On Windows, a warning for an app without a code signature may appear; proceed with [More info] → [Run anyway].
+2. Run `RefactoredSlideInstaller` in `installer/`. An internet connection is required. The free MATLAB Runtime (several GB) is downloaded, so the first installation takes a while. On Windows, a warning for an app without a code signature may appear; proceed with [More info] → [Run anyway]. If User Account Control asks "Do you want to allow this app from an unknown publisher to make changes to your device?", press [Yes].
 3. On Windows, start RefactoredSlide from the Start menu. Starting takes a little while until the MATLAB Runtime is up (on Windows a splash screen is shown).
 
 - On a PC that already has the MATLAB Runtime of the same release as the build, you can run the executable in `app/` directly. On Linux, use `./run_RefactoredSlide.sh <MATLAB Runtime folder>`.
