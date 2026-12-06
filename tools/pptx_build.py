@@ -27,7 +27,7 @@ spec.json:
 標準出力の最後の行に、ページごとの数を JSON で書く ({"pages": [{"page", "texts", "figures", ...}]})。
 使う部品: python-pptx (MIT)、pdfplumber (MIT。pdfminer.six (MIT)、pypdfium2 (Apache-2.0 / BSD-3) を含む)、pypdf (BSD-3)。
 """
-import io, json, os, re, sys, collections
+import io, json, os, re, sys, collections, datetime
 import pdfplumber
 import pypdfium2 as pdfium
 from pptx import Presentation
@@ -2150,6 +2150,11 @@ def main():
         W, H = p.pages[0].width, p.pages[0].height
     prs = Presentation()
     prs.slide_width = Emu(int(W * EMU_PER_BP)); prs.slide_height = Emu(int(H * EMU_PER_BP))
+    # python-pptx の既定のひな形の文書の情報 (最終更新者・コメント・2013 年の日時) を残さない
+    cp = prs.core_properties
+    cp.author = cp.last_modified_by = cp.comments = cp.title = ""
+    cp.created = cp.modified = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None, microsecond=0)
+    cp.revision = 1
     global FIT, FIT_DIR, MATHOCR, MATHOCR_DIR, REGIONS, SHAPES, TABLES
     REGIONS = spec.get("regions") or {}
     SHAPES = spec.get("shapes") or {}
