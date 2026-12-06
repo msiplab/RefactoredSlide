@@ -102,6 +102,16 @@ T = rcs.features()                             % この PC で使える機能の
 - OCR: 文字の無いページだけを読みます (文字のあるページの中の、図の画像の字は読みません)。図だけのページ (写真やグラフの画像) も文字の無いページなので、図の中のラベルが読めれば文字になります。単独アプリでの OCR はまだ確かめていません。
 - MATLAB の `.fig` から PowerPoint のグラフを作る機能は、これから作ります。
 
+## 公式の配布元
+
+- 公式の配布元は、このリポジトリ（<https://github.com/msiplab/RefactoredSlide>）と、その [Releases](https://github.com/msiplab/RefactoredSlide/releases) だけです。ほかの場所で配られているものの中身は、作者は保証しません。
+- Releases のツールボックス（`.mltbx`）には、SHA-256 の値をリリースの説明に載せています。受け取ったファイルは、次のコマンドの結果と比べて確かめられます。
+  - Windows: `certutil -hashfile RefactoredSlide-<版>.mltbx SHA256`
+  - Linux: `sha256sum RefactoredSlide-<版>.mltbx`　macOS: `shasum -a 256 RefactoredSlide-<版>.mltbx`
+- リリースのタグには、作者の署名を付けています（`git tag -v v<版>`）。
+- ライセンスが許すのは、ソフトウェアの利用・改変・再配布です。作者や研究室（MSIP Lab, Niigata University）の名前を、改変したものの宣伝や保証に使う許可は含みません。改変して配るときは、改変したものであることが分かるようにしてください。
+- 作者や研究室を名乗る偽の配布物や、書き換えられた配布物を見つけたら、[Issues](https://github.com/msiplab/RefactoredSlide/issues) で知らせてください。
+
 ## ライセンス
 
 コードは MIT ([LICENSE](LICENSE))。研究室のロゴ (`resources/logomsiplab.png`) は MIT の対象外です。
