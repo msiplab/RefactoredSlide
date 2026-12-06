@@ -116,7 +116,7 @@ classdef RefactoredSlideApp < handle
             app.MathButton = uibutton(mg, Text=tr("数式 OCR の準備"), ButtonPushedFcn=@(~, ~) app.onSetupMath(), ...
                 Tooltip=tr("pix2tex と PyTorch をこの PC に入れます (ネットにつなぎます。数 GB・数分)"));
 
-            b = uigridlayout(g, [1 6], ColumnWidth={220, 180, "1x", 120, 130, 100}, Padding=0);
+            b = uigridlayout(g, [1 6], ColumnWidth={190, 150, "1x", 95, 130, 65}, Padding=0);
             app.RunButton = uibutton(b, Text="▶ " + tr("PowerPoint に書き出す"), FontWeight="bold", ...
                 BackgroundColor=th.fill, FontColor=th.onPrimary, Tag="primaryFill", ButtonPushedFcn=@(~, ~) app.onConvert());
             app.OpenButton = uibutton(b, Text=tr("PowerPoint で開く"), Enable="off", ButtonPushedFcn=@(~, ~) app.onOpen());
