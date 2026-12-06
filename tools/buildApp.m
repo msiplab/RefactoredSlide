@@ -32,7 +32,7 @@ oldPath = path; restore = onCleanup(@() path(oldPath));
 addpath(stage, fullfile(stage, "SlideCore"));
 
 % データのファイル (sty・Python・画像・英訳) は依存の解析で見つからないので渡す (単独アプリの中では rcs.appRoot / slc.coreRoot が探す)
-add = ["latex", "tools", "resources", "README.md", "MANUAL.md", "MANUAL-en.md", fullfile("SlideCore", ["latex", "tools", "resources"])];
+add = ["latex", "tools", "resources", "README.md", "MANUAL.md", "MANUAL-en.md", "LICENSE", fullfile("SlideCore", ["latex", "tools", "resources", "LICENSE"])];
 add = fullfile(stage, add);
 add = add(isfolder(add) | isfile(add));
 if isfolder(fullfile(outDir, "app")), rmdir(fullfile(outDir, "app"), "s"); end
