@@ -132,3 +132,5 @@
 "アドオン…","Add-ons…"
 "アドオン (TeX のテーマ・設定の値などをまとめたフォルダ) を足す・外す。VoicedSlide・AnimatedSlide と共通です","Add or remove add-ons (folders bundling TeX themes, setting values and more). Shared with VoicedSlide and AnimatedSlide"
 "アドオンが変わりました。次の TeX の組版から使います。","Add-ons changed. They are used from the next TeX build."
+"署名…","Signature…"
+"書き出したファイルに署名を付ける設定と、署名の鍵 (作る・選ぶ・指紋・確かめる)。3 つのアプリで共通です","The setting for signing exported files, and the signing key (create, choose, fingerprint, verify). Shared by the three apps"

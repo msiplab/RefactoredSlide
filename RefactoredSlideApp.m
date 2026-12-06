@@ -116,18 +116,20 @@ classdef RefactoredSlideApp < handle
             app.MathButton = uibutton(mg, Text=tr("数式 OCR の準備"), ButtonPushedFcn=@(~, ~) app.onSetupMath(), ...
                 Tooltip=tr("pix2tex と PyTorch をこの PC に入れます (ネットにつなぎます。数 GB・数分)"));
 
-            b = uigridlayout(g, [1 6], ColumnWidth={190, 150, "1x", 95, 130, 65}, Padding=0);
+            b = uigridlayout(g, [1 7], ColumnWidth={180, 140, "1x", 85, 80, 120, 60}, Padding=0);
             app.RunButton = uibutton(b, Text="▶ " + tr("PowerPoint に書き出す"), FontWeight="bold", ...
                 BackgroundColor=th.fill, FontColor=th.onPrimary, Tag="primaryFill", ButtonPushedFcn=@(~, ~) app.onConvert());
             app.OpenButton = uibutton(b, Text=tr("PowerPoint で開く"), Enable="off", ButtonPushedFcn=@(~, ~) app.onOpen());
             fb = uibutton(b, Text=tr("使える機能"), Tooltip=tr("この PC で使える機能と、使えないときに要るものの一覧"), ...
                 ButtonPushedFcn=@(~, ~) app.onFeatures());
-            fb.Layout.Column = 5;
+            fb.Layout.Column = 6;
             ab = uibutton(b, Text=tr("アドオン…"), ButtonPushedFcn=@(~, ~) app.onAddons(), ...
                 Tooltip=tr("アドオン (TeX のテーマ・設定の値などをまとめたフォルダ) を足す・外す。VoicedSlide・AnimatedSlide と共通です"));
             ab.Layout.Column = 4;
+            sb = uibutton(b, Text=tr("署名…"), ButtonPushedFcn=@(~, ~) slc.signWindow(App="RefactoredSlide", Theme=themeMode()), Tooltip=tr("書き出したファイルに署名を付ける設定と、署名の鍵 (作る・選ぶ・指紋・確かめる)。3 つのアプリで共通です"));
+            sb.Layout.Column = 5;
             qb = uibutton(b, Text=tr("終了"), Tooltip=tr("窓を閉じます"), ButtonPushedFcn=@(~, ~) app.delete());
-            qb.Layout.Column = 6;
+            qb.Layout.Column = 7;
 
             app.Log = uitextarea(g, Editable="off", Value="");
             slc.guardButtons(app.Fig);
@@ -316,6 +318,8 @@ classdef RefactoredSlideApp < handle
                     Bar=@(f, m) showBar(d, f, m, t), Cancel=@() isvalid(d) && d.CancelRequested);
                 for m = r.msgs(:)', app.say(m); end
                 app.say(sprintf(tr("%d 枚、ノート %d 枚 (%.0f 秒)"), numel(r.pages), r.notes, toc(t)));
+                [~, smsgs] = slc.signOutputs(string(out), App="RefactoredSlide " + extractBefore(rcs.version() + " ", " "), Parent=app.Fig);   % 設定で入れてあるときだけ
+                for m = smsgs(:)', app.say(m); end
                 app.OpenButton.Enable = "on";
             catch e
                 if e.identifier == "rcs:cancelled"

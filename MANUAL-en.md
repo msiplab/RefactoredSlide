@@ -186,6 +186,7 @@ Location of the environment: `%LOCALAPPDATA%\reconstructedslide\python-math` on 
 | ▶ Export to PowerPoint | Starts the conversion |
 | Open in PowerPoint | Opens the exported `.pptx` |
 | Add-ons… | Add or remove add-ons (folders bundling TeX themes and more; [Chapter 6](#6-converting-from-tex-beamer)) |
+| Signature… | The setting for signing exported .pptx files, and the signing key (“Signing the output” in [Chapter 5](#5-basic-workflow)) |
 | Available features | List of features available on this PC ([Chapter 13](#13-available-features)) |
 | Quit | Closes the window |
 | Bottom pane | Progress and messages (log) |
@@ -211,6 +212,23 @@ Checkboxes for unavailable features are grayed out; hover over them to see why.
    Pressing [Cancel] on the bar stops at the next break (a page or a fitting round). The 3 typesetting passes are always finished first. If you stop during fitting, the `.pptx` is left as of the previous round (if you stop earlier, nothing is written). A PowerPoint that RefactoredSlide started for fitting is closed.
 5. Check the messages in the bottom pane (remaining differences after fitting, number of OCR and math OCR results, etc.).
 6. Check the result with [Open in PowerPoint] and edit it in PowerPoint.
+
+### Signing the output (against impersonation)
+
+If you sign the files you export, recipients can check that a file was produced by the holder of your key and has not been altered. The setting and the key are shared by VoicedSlide, AnimatedSlide and RefactoredSlide.
+
+1. Press [Signature…] at the bottom of the window.
+2. Enter your name in [Name for the new key] and press [Create a key…] (only once). With [Wrap with a passphrase] on, the private key file is encrypted with a passphrase.
+3. Publish the **key fingerprint** shown in the window (eight groups, `XXXX-XXXX-…`) at an official place such as your own site.
+4. Tick [Sign exported files]. From then on a signature file (`<file name>.slcsig`) is created next to each exported `.pptx`. Distribute the two together.
+5. With [Export the public key and the verification page…], take out the verification page (`slc-sign.html`) and distribute it too, or put it on your site.
+
+Recipients open `slc-sign.html` in a browser and drop the file and its `.slcsig`. The files are only read on that computer; nothing is sent anywhere. The page shows whether the file was altered and the fingerprint of the signing key. If that fingerprint equals the one the author publishes at an official place, the file comes from the author.
+
+- Never give the private key (`…_sign_private.json`) to anyone. It is kept in `%LOCALAPPDATA%\slc\keys` on Windows and `~/.local/share/slc/keys` on Linux and macOS. Keep a backup in a safe place.
+- The name in a signature is whatever the signer wrote. Identity is established by the key fingerprint, not by the name.
+- This cannot stop unsigned fakes from circulating. State at an official place that your material is signed and that unsigned material is not yours.
+- Files exported earlier can also be signed with [Sign files…] in the window.
 
 ## 6. Converting from TeX (beamer)
 

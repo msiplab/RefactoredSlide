@@ -245,6 +245,7 @@ Read math pictures without known TeX source with pix2tex\dots & Math OCR (on by 
 \ui{▶ Export to PowerPoint} & Starts the conversion \\
 \ui{Open in PowerPoint} & Opens the exported \texttt{.pptx} \\
 \ui{Add-ons…} & Add or remove add-ons (folders bundling \TeX{} themes and more; Section \ref{sec:tex}) \\
+\ui{Signature…} & The setting for signing exported \texttt{.pptx} files, and the signing key (Section \ref{sub:sign}) \\
 \ui{Available features} & Features available on this PC (Section \ref{sec:features}) \\
 \ui{Quit} & Closes the window \\
 Bottom pane & Progress and messages (log) \\
@@ -286,6 +287,27 @@ Fitting against the original PDF (round n / 5) & Per round \\
 Pressing \ui{Cancel} on the bar stops at the next break (a page or a fitting round). The 3 typesetting passes are always finished first. If you stop during fitting, the \code{.pptx} is left as of the previous round (if you stop earlier, nothing is written). A PowerPoint that RefactoredSlide started for fitting is closed.
 
 %=============================================================
+\subsection{Signing the output (against impersonation)}\label{sub:sign}
+
+If you sign the files you export, recipients can check that a file was produced by the holder of your key and has not been altered. The setting and the key are shared by VoicedSlide, AnimatedSlide and RefactoredSlide.
+
+\begin{enumerate}
+  \item Press \ui{Signature…} at the bottom of the window.
+  \item Enter your name in \ui{Name for the new key} and press \ui{Create a key…} (only once). With \ui{Wrap with a passphrase} on, the private key file is encrypted with a passphrase.
+  \item Publish the \textbf{key fingerprint} shown in the window (eight groups, \code{XXXX-XXXX-…}) at an official place such as your own site.
+  \item Tick \ui{Sign exported files}. From then on a signature file (\code{<file name>.slcsig}) is created next to each exported \code{.pptx}. Distribute the two together.
+  \item With \ui{Export the public key and the verification page…}, take out the verification page (\code{slc-sign.html}) and distribute it too, or put it on your site.
+\end{enumerate}
+
+Recipients open \code{slc-sign.html} in a browser and drop the file and its \code{.slcsig}. The files are only read on that computer; nothing is sent anywhere. The page shows whether the file was altered and the fingerprint of the signing key. If that fingerprint equals the one the author publishes at an official place, the file comes from the author.
+
+\begin{itemize}
+  \item Never give the private key (\code{…\_sign\_private.json}) to anyone. It is kept in \code{\%LOCALAPPDATA\%\textbackslash{}slc\textbackslash{}keys} on Windows and \code{\textasciitilde/.local/share/slc/keys} on Linux and macOS. Keep a backup in a safe place.
+  \item The name in a signature is whatever the signer wrote. Identity is established by the key fingerprint, not by the name.
+  \item This cannot stop unsigned fakes from circulating. State at an official place that your material is signed and that unsigned material is not yours.
+  \item Files exported earlier can also be signed with \ui{Sign files…} in the window.
+\end{itemize}
+
 \section{Converting from TeX (beamer)}\label{sec:tex}
 %=============================================================
 
